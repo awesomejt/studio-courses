@@ -1,0 +1,46 @@
+# MEMORY — studio-courses
+
+Durable context for agents and future sessions. Append decisions with dates; read at
+session start (per AGENTS.md).
+
+## Identity
+
+- Owns the course → chapter → lesson hierarchy and lesson production tracking. The
+  largest Creator Studio app; built last so the template (proven in studio-videos and
+  studio-playlists) is stable.
+- Siblings: studio-videos, studio-playlists (both unrelated at the data level),
+  studio-cli / studio-web (clients), studio-shared (`studio-core`), studio-deploy.
+- Born 2026-06-11 from the `course-management` monorepo refactor (blueprint in that
+  repo's `refactor/` folder). This domain *was* the monorepo's core.
+
+## Decisions
+
+- **2026-06-11 — Three typed tables with real FKs** replace the monorepo's
+  `content_items` self-FK design. Cross-org parenting and lesson-parents-course bugs
+  become unrepresentable; the old app-code validation layer disappears.
+- **2026-06-11 — Lessons are not studio-videos records.** Lesson production tracking is
+  internal; a future "promote lesson to standalone video" workflow may create a
+  studio-videos record explicitly.
+- **2026-06-11 — Derived paths.** Only courses store `relative_path`; chapter/lesson
+  paths come from slugs at read time (kills the monorepo's `compute_path` cascade-staleness
+  bugs). Numbered prefixes (`01_intro`) are CLI presentation at scaffold time.
+- **2026-06-11 — Roll-ups computed, never stored.**
+- **2026-06-11 — Todos are course-level only** (matches monorepo behavior — todos were
+  never allowed on chapters/lessons). Lesson-level task tracking belongs to the Todoist
+  nested mapping, not local todos.
+- **2026-06-11 — course.yaml compatibility.** The existing YAML import shape (see
+  monorepo `example.yaml`: Sections/Lessons with Name/ShortName/Type) keeps working via
+  CLI translation.
+
+## Operator context
+
+- Solo developer (Jason): Flask advanced, Go comfortable, React novice. Container-first
+  validation. Homelab k3s. Todoist local-first sync. Existing real course data (e.g.
+  "Git Going Fast") migrates per refactor MIGRATION-PLAN.md.
+
+## Gotchas / open questions
+
+- Old lesson `asset_progress` JSONB had free-text values (`draft`, `pending`, ...) —
+  migration normalizes to the shared enum; expect a review report.
+- `quiz`/`text` lesson types have few applicable assets — default their non-applicable
+  assets to `not_applicable` on creation (decide exact defaults during Phase 1).

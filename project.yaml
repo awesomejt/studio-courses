@@ -1,0 +1,27 @@
+name: studio-courses
+family: creator-studio
+description: Online training course management — course/chapter/lesson hierarchy, production tracking, roll-ups, todos, Todoist sync.
+repo: github.com/<owner>/studio-courses
+owner: Jason Taylor
+status: planned
+created: 2026-06-11
+language: python
+stack:
+  - python-3.14
+  - flask
+  - flask-restx
+  - sqlalchemy
+  - alembic
+  - uv
+  - pytest
+  - postgres-18
+depends_on:
+  - repo: studio-shared
+    artifact: studio-core (python)
+consumed_by:
+  - studio-cli
+  - studio-web
+ports:
+  api: 5001
+  db_dev: 5433
+migrated_from: course-management (content_items where content_type in course/chapter/lesson)
