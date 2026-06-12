@@ -133,6 +133,14 @@ def register_models(ns):
         },
     )
 
+    asset_update_model = ns.model(
+        "AssetUpdate",
+        {
+            "state": fields.String(required=True),
+            "notes": fields.String,
+        },
+    )
+
     return {
         "course": course_model,
         "course_create": course_create_model,
@@ -142,5 +150,6 @@ def register_models(ns):
         "chapter_update": chapter_update_model,
         "lesson": lesson_model,
         "lesson_asset": lesson_asset_model,
+        "asset_update": asset_update_model,
         "reorder": reorder_model,
     }

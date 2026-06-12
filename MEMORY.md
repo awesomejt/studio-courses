@@ -64,6 +64,12 @@ session start (per AGENTS.md).
   return 409. `Chapter.path` and `Lesson.path` derive from course/chapter slugs for
   read models. Regenerated `openapi.json`; offline suite: 45 tests pass; ruff clean.
   Next Phase 1 target: lessons CRUD + move-to-chapter.
+- **2026-06-12 — Lesson asset endpoints implemented.** Added
+  `/lessons/{id}/assets` and `/lessons/{id}/assets/{asset_type}` with org scoping via
+  lesson → chapter → course, shared `AssetType`/`AssetState` validation, upsert
+  semantics, notes support, and audit events. Regenerated `openapi.json`; offline suite:
+  54 tests pass; ruff clean. Remaining related work: lesson CRUD should create default
+  asset rows and apply default instructor/lesson-type settings.
 
 ## Gotchas / open questions
 

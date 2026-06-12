@@ -4,6 +4,20 @@
     "application/json"
   ],
   "definitions": {
+    "AssetUpdate": {
+      "properties": {
+        "notes": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
     "AuditEvent": {
       "properties": {
         "action": {
@@ -1150,6 +1164,95 @@
         ]
       }
     },
+    "/lessons/{lesson_id}/assets": {
+      "get": {
+        "operationId": "get_lesson_asset_list",
+        "parameters": [
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/LessonAsset"
+              },
+              "type": "array"
+            }
+          },
+          "404": {
+            "description": "Lesson not found"
+          }
+        },
+        "tags": [
+          "lesson-assets"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "lesson_id",
+          "required": true,
+          "type": "integer"
+        }
+      ]
+    },
+    "/lessons/{lesson_id}/assets/{asset_type}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "lesson_id",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "in": "path",
+          "name": "asset_type",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "put": {
+        "operationId": "put_lesson_asset_detail",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssetUpdate"
+            }
+          },
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LessonAsset"
+            }
+          },
+          "404": {
+            "description": "Lesson not found"
+          }
+        },
+        "tags": [
+          "lesson-assets"
+        ]
+      }
+    },
     "/settings/": {
       "get": {
         "operationId": "list_settings",
@@ -1422,6 +1525,10 @@
     {
       "description": "Chapter management",
       "name": "chapters"
+    },
+    {
+      "description": "Lesson asset progress",
+      "name": "lesson-assets"
     },
     {
       "description": "Audit trail and change history",

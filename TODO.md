@@ -10,7 +10,7 @@
 - [x] Courses CRUD + archive, org scoping, slug/abbreviation uniqueness, audit, tests
 - [x] Chapters CRUD + atomic reorder
 - [ ] Lessons CRUD + atomic reorder + move-to-chapter
-- [ ] Lesson assets endpoints; default instructor/lesson-type from settings
+- [~] Lesson assets endpoints; default instructor/lesson-type from settings — asset endpoints done; lesson defaults pending lesson CRUD
 - [~] Derived path resolution on reads — chapter/lesson model properties added; lesson routes still pending
 
 ## Phase 2 — Trees, progress, bulk
