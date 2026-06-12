@@ -51,6 +51,11 @@ session start (per AGENTS.md).
   course-level todos: status, connect, dry-run sync, live sync, dry-run reconcile, and
   remote task cleanup against Todoist API v1. Course → Todoist project mapping remains
   a TODO; current verified behavior maps course todos to Todoist tasks.
+- **2026-06-12 — Course root API implemented.** Added `/courses/` CRUD, detail,
+  archive/delete guard, filters (`status`, `category`, `platform`, `q`), org scoping,
+  slug generation/collision handling, abbreviation uniqueness checks, audit events,
+  `/courses/{id}/progress`, generated `openapi.json`, and drift coverage. Offline
+  suite: 29 tests pass; ruff clean. Next Phase 1 target: chapters CRUD + atomic reorder.
 
 ## Gotchas / open questions
 
