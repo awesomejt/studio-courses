@@ -32,5 +32,6 @@
 
 ## Review follow-ups (2026-06-12, see ../REPORT.md)
 - [x] Lint: unused import + E741 in routes_todoist_nested.py; test formatting
+- [x] migration 0003: unique constraint on integration_mappings (2026-06-12)
 - [ ] Import: document or implement nested chapters/lessons reconciliation for existing courses
 - [ ] Run integration-tests profile (PG-backed) in CI
