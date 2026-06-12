@@ -70,10 +70,20 @@ session start (per AGENTS.md).
   semantics, notes support, and audit events. Regenerated `openapi.json`; offline suite:
   54 tests pass; ruff clean. Remaining related work: lesson CRUD should create default
   asset rows and apply default instructor/lesson-type settings.
+- **2026-06-12 — Compose integration-test path implemented.** Added `compose.yaml`
+  with dev `api`/`postgres` services and an isolated `test` profile
+  (`api-test`, `postgres-test`, `integration-tests`). Fixed `Dockerfile.test` to target
+  studio-courses, added HTTP smoke tests for health + course/chapter/lesson/assets/
+  progress, added `.dockerignore`, and added `gunicorn` as a runtime dependency. The API
+  container now runs Alembic migrations before gunicorn; this exposed and fixed a
+  Postgres-only enum duplication bug in migration `0001` by binding columns to
+  pre-created enum types. Verification: 115 offline tests pass, Ruff clean, compose
+  integration profile 2 tests pass. Remaining Phase 0 scaffold gap: CI metadata.
 
 ## Gotchas / open questions
 
 - Old lesson `asset_progress` JSONB had free-text values (`draft`, `pending`, ...) —
   migration normalizes to the shared enum; expect a review report.
-- `quiz`/`text` lesson types have few applicable assets — default their non-applicable
-  assets to `not_applicable` on creation (decide exact defaults during Phase 1).
+- `quiz`/`text` lesson types default production-heavy assets to `not_applicable` on
+  creation; keep migration reports explicit when old free-text asset progress maps into
+  this stricter enum vocabulary.

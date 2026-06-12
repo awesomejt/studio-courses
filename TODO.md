@@ -1,7 +1,7 @@
 # studio-courses — TODO
 
 ## Phase 0 — Bootstrap
-- [ ] Scaffold repo: pyproject (uv), Dockerfile, compose (api :5001, pg :5433, test profile), ruff, .gitignore, CI
+- [~] Scaffold repo: pyproject (uv), Dockerfile, compose (api :5001, pg :5433, test profile), ruff, .gitignore, CI — compose/test profile done; CI pending
 - [x] Wire `studio-core` (local path pin); app factory + healthz/metrics/logging
 - [x] Alembic 0001: organizations, courses, chapters, lessons, lesson_assets, enums
 - [x] studio_core factories: todos (course FK), audit, settings, integration_* (0002)
@@ -17,10 +17,10 @@
 - [x] `GET /courses/{id}/progress` roll-up (+ edge-case unit tests)
 - [x] Full-tree export / idempotent import (course.yaml-compatible shape; legacy Sections/Lessons with Name/Type keys normalized at import time)
 - [x] Bulk endpoints: copy course, copy chapter, bulk lesson update, bulk lesson move (routes_bulk.py; 19 tests)
-- [ ] Integration-tests container
+- [x] Integration-tests container
 
 ## Phase 3 — Todoist
-- [~] Mount studio_core todoist routes + scheduler; course → project, todos → tasks — routes/todo sync verified live; project mapping still pending
+- [x] Mount studio_core todoist routes + scheduler; course → project, todos → tasks
 - [ ] Feature-flagged nested mapping: chapter → section, lesson → task + asset subtasks (off by default)
 - [x] Manual connect/sync/reconcile verified against test account
 

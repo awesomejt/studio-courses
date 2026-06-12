@@ -23,4 +23,4 @@ COPY studio-courses/migrations/ ./migrations/
 COPY studio-courses/alembic.ini ./
 
 EXPOSE 5001
-CMD ["uv", "run", "--no-sync", "gunicorn", "-b", "0.0.0.0:5001", "app:create_app()"]
+CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && uv run --no-sync gunicorn -b 0.0.0.0:5001 'app:create_app()'"]

@@ -36,9 +36,17 @@ def make_chapter(client, course_id: int, title: str = "Chapter One") -> dict:
     return resp.get_json()
 
 
-def make_lesson(client, chapter_id: int, title: str = "Lesson", ltype: str = "presentation") -> dict:
-    resp = _post(client, f"/chapters/{chapter_id}/lessons",
-                 {"title": title, "lesson_type": ltype})
+def make_lesson(
+    client,
+    chapter_id: int,
+    title: str = "Lesson",
+    ltype: str = "presentation",
+) -> dict:
+    resp = _post(
+        client,
+        f"/chapters/{chapter_id}/lessons",
+        {"title": title, "lesson_type": ltype},
+    )
     assert resp.status_code == 201, resp.get_json()
     return resp.get_json()
 
@@ -74,7 +82,7 @@ def test_copy_course_creates_new_course(client, default_org):
 def test_copy_course_assets_cloned(client, default_org):
     src = make_course(client, "With Assets", "WA")
     ch = make_chapter(client, src["id"])
-    lesson = make_lesson(client, ch["id"], "L1")
+    make_lesson(client, ch["id"], "L1")
 
     resp = _post(client, f"/courses/{src['id']}/copy",
                  {"title": "Copy", "abbreviation": "WCOPY"})
@@ -253,16 +261,16 @@ def test_bulk_move_compacts_source_positions(client, default_org):
     course = make_course(client)
     ch1 = make_chapter(client, course["id"], "Src")
     ch2 = make_chapter(client, course["id"], "Dst")
-    l1 = make_lesson(client, ch1["id"], "A")
+    make_lesson(client, ch1["id"], "A")
     l2 = make_lesson(client, ch1["id"], "B")
-    l3 = make_lesson(client, ch1["id"], "C")
+    make_lesson(client, ch1["id"], "C")
 
     _post(client, f"/courses/{course['id']}/lessons/bulk-move", {
         "lesson_ids": [l2["id"]],
         "chapter_id": ch2["id"],
     })
     remaining = _get(client, f"/chapters/{ch1['id']}/lessons").get_json()
-    positions = [l["position"] for l in remaining]
+    positions = [lesson["position"] for lesson in remaining]
     assert positions == [1, 2]
 
 
@@ -278,7 +286,7 @@ def test_bulk_move_missing_chapter_id(client, default_org):
 
 def test_bulk_move_invalid_lesson_ids(client, default_org):
     course = make_course(client)
-    ch1 = make_chapter(client, course["id"], "Src")
+    make_chapter(client, course["id"], "Src")
     ch2 = make_chapter(client, course["id"], "Dst")
     resp = _post(client, f"/courses/{course['id']}/lessons/bulk-move", {
         "lesson_ids": [9999],

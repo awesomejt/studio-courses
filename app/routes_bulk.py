@@ -103,7 +103,7 @@ def _clone_chapter(src: Chapter, target_course_id: int, position: int) -> Chapte
     db.session.add(new_ch)
     db.session.flush()
 
-    for lesson in sorted(src.lessons, key=lambda l: l.position):
+    for lesson in sorted(src.lessons, key=lambda row: row.position):
         new_lesson = Lesson(
             chapter_id=new_ch.id,
             title=lesson.title,
@@ -275,7 +275,7 @@ def make_bulk_courses_namespace(*, path: str = "/courses") -> Namespace:
 
             moving = [lesson_map[lid] for lid in lesson_ids]
             moved_id_set = set(lesson_ids)
-            source_chapter_ids = {l.chapter_id for l in moving}
+            source_chapter_ids = {lesson.chapter_id for lesson in moving}
 
             # Phase 1: move to target with temp positions to avoid UNIQUE conflicts.
             offset = 10_000
@@ -291,8 +291,8 @@ def make_bulk_courses_namespace(*, path: str = "/courses") -> Namespace:
                     Lesson.chapter_id == src_ch_id,
                     Lesson.id.notin_(moved_id_set),
                 ).order_by(Lesson.position).all()
-                for i, l in enumerate(remaining, start=1):
-                    l.position = i
+                for i, lesson in enumerate(remaining, start=1):
+                    lesson.position = i
             db.session.flush()
 
             # Phase 3: renumber target — original lessons first, moved appended.
@@ -300,8 +300,8 @@ def make_bulk_courses_namespace(*, path: str = "/courses") -> Namespace:
                 Lesson.chapter_id == target_chapter_id,
                 Lesson.id.notin_(moved_id_set),
             ).order_by(Lesson.position).all()
-            for i, l in enumerate(original_target, start=1):
-                l.position = i
+            for i, lesson in enumerate(original_target, start=1):
+                lesson.position = i
             base_pos = len(original_target) + 1
             for i, lesson in enumerate(moving, start=base_pos):
                 lesson.position = i

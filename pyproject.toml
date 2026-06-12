@@ -8,6 +8,7 @@ dependencies = [
     "studio-core",
     "alembic>=1.13",
     "psycopg2-binary>=2.9",
+    "gunicorn>=26.0.0",
 ]
 
 [dependency-groups]

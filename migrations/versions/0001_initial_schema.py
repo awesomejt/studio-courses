@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "0001"
 down_revision = None
@@ -61,7 +62,7 @@ def upgrade() -> None:
         sa.Column("target_platform", sa.String(50), nullable=False, server_default="udemy"),
         sa.Column(
             "status",
-            sa.Enum(
+            postgresql.ENUM(
                 "planning", "in_production", "publishing", "published", "archived",
                 name="course_status", create_type=False,
             ),
@@ -109,7 +110,7 @@ def upgrade() -> None:
         sa.Column("slug", sa.String(255), nullable=False),
         sa.Column(
             "lesson_type",
-            sa.Enum(
+            postgresql.ENUM(
                 "presentation", "screen", "document", "quiz", "text",
                 name="lesson_type", create_type=False,
             ),
@@ -117,7 +118,7 @@ def upgrade() -> None:
         ),
         sa.Column(
             "status",
-            sa.Enum(
+            postgresql.ENUM(
                 "planning", "scripting", "recording", "editing",
                 "publishing", "captioning", "completed",
                 name="lesson_status", create_type=False,
@@ -146,7 +147,7 @@ def upgrade() -> None:
         ),
         sa.Column(
             "asset_type",
-            sa.Enum(
+            postgresql.ENUM(
                 "outline", "script", "audio_recording", "audio_editing", "video_recording",
                 "video_editing", "illustrations", "titles", "captions",
                 name="asset_type", create_type=False,
@@ -155,7 +156,7 @@ def upgrade() -> None:
         ),
         sa.Column(
             "state",
-            sa.Enum(
+            postgresql.ENUM(
                 "not_applicable", "not_started", "in_progress", "blocked", "done",
                 name="asset_state", create_type=False,
             ),

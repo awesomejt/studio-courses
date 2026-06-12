@@ -1,0 +1,82 @@
+# studio-courses compose — v2 format (no version: key)
+#
+# Dev:
+#   docker compose up --build         # api :5001, pg :5433
+#   docker compose exec -T api uv run pytest -q
+#   docker compose exec -T api uv run alembic upgrade head
+#
+# Integration tests (isolated):
+#   docker compose --profile test run --rm integration-tests
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_courses
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio_courses"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  api:
+    build:
+      context: ..
+      dockerfile: studio-courses/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://studio:studio@postgres:5432/studio_courses
+      SERVICE_NAME: studio-courses
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres-test:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_courses_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio_courses_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - test
+
+  api-test:
+    build:
+      context: ..
+      dockerfile: studio-courses/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://studio:studio@postgres-test:5432/studio_courses_test
+      SERVICE_NAME: studio-courses-test
+      TODOIST_RECONCILE_ENABLED: "false"
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    profiles:
+      - test
+
+  integration-tests:
+    build:
+      context: ..
+      dockerfile: studio-courses/Dockerfile.test
+    environment:
+      API_URL: http://api-test:5001
+    depends_on:
+      api-test:
+        condition: service_started
+    profiles:
+      - test
+
+volumes:
+  pgdata:
