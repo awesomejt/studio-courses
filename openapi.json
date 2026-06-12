@@ -119,20 +119,6 @@
           "chapters"
         ]
       },
-      "delete": {
-        "responses": {
-          "404": {
-            "description": "Chapter not found"
-          },
-          "204": {
-            "description": "Deleted"
-          }
-        },
-        "operationId": "delete_chapter_detail",
-        "tags": [
-          "chapters"
-        ]
-      },
       "put": {
         "responses": {
           "404": {
@@ -163,6 +149,20 @@
             "description": "An optional fields mask"
           }
         ],
+        "tags": [
+          "chapters"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_chapter_detail",
         "tags": [
           "chapters"
         ]
@@ -199,35 +199,6 @@
           "type": "integer"
         }
       ],
-      "get": {
-        "responses": {
-          "404": {
-            "description": "Chapter not found"
-          },
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/Lesson"
-              }
-            }
-          }
-        },
-        "operationId": "get_chapter_lesson_list",
-        "parameters": [
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "chapter-lessons"
-        ]
-      },
       "post": {
         "responses": {
           "404": {
@@ -250,6 +221,35 @@
               "$ref": "#/definitions/LessonCreate"
             }
           },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapter-lessons"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Lesson"
+              }
+            }
+          }
+        },
+        "operationId": "get_chapter_lesson_list",
+        "parameters": [
           {
             "name": "X-Fields",
             "in": "header",
@@ -295,6 +295,37 @@
       }
     },
     "/courses/": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "post_course_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/CourseCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
       "get": {
         "responses": {
           "200": {
@@ -332,37 +363,6 @@
             "name": "q",
             "type": "string",
             "in": "query"
-          },
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "courses"
-        ]
-      },
-      "post": {
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          }
-        },
-        "operationId": "post_course_list",
-        "parameters": [
-          {
-            "name": "payload",
-            "required": true,
-            "in": "body",
-            "schema": {
-              "$ref": "#/definitions/CourseCreate"
-            }
           },
           {
             "name": "X-Fields",
@@ -427,20 +427,6 @@
           "courses"
         ]
       },
-      "delete": {
-        "responses": {
-          "404": {
-            "description": "Course not found"
-          },
-          "204": {
-            "description": "Deleted"
-          }
-        },
-        "operationId": "delete_course_detail",
-        "tags": [
-          "courses"
-        ]
-      },
       "put": {
         "responses": {
           "404": {
@@ -471,6 +457,20 @@
             "description": "An optional fields mask"
           }
         ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_course_detail",
         "tags": [
           "courses"
         ]
@@ -521,35 +521,6 @@
           "type": "integer"
         }
       ],
-      "get": {
-        "responses": {
-          "404": {
-            "description": "Course not found"
-          },
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/Chapter"
-              }
-            }
-          }
-        },
-        "operationId": "get_course_chapter_list",
-        "parameters": [
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "course-chapters"
-        ]
-      },
       "post": {
         "responses": {
           "404": {
@@ -572,6 +543,35 @@
               "$ref": "#/definitions/ChapterCreate"
             }
           },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "course-chapters"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Chapter"
+              }
+            }
+          }
+        },
+        "operationId": "get_course_chapter_list",
+        "parameters": [
           {
             "name": "X-Fields",
             "in": "header",
@@ -772,6 +772,45 @@
         ]
       }
     },
+    "/integrations/todoist/map-courses": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Create a Todoist project for each unmapped course in the organization",
+        "operationId": "post___map_courses",
+        "tags": [
+          "integrations/todoist-courses"
+        ]
+      }
+    },
+    "/integrations/todoist/map-projects": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Create Todoist projects for unmapped entities (e",
+        "description": "g. courses).",
+        "operationId": "post___map_projects",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistMapProjectsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
     "/integrations/todoist/reconcile": {
       "post": {
         "responses": {
@@ -892,20 +931,6 @@
           "lessons"
         ]
       },
-      "delete": {
-        "responses": {
-          "404": {
-            "description": "Lesson not found"
-          },
-          "204": {
-            "description": "Deleted"
-          }
-        },
-        "operationId": "delete_lesson_detail",
-        "tags": [
-          "lessons"
-        ]
-      },
       "put": {
         "responses": {
           "404": {
@@ -936,6 +961,20 @@
             "description": "An optional fields mask"
           }
         ],
+        "tags": [
+          "lessons"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_lesson_detail",
         "tags": [
           "lessons"
         ]
@@ -1174,6 +1213,37 @@
       }
     },
     "/todos/": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "create_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
       "get": {
         "responses": {
           "200": {
@@ -1193,37 +1263,6 @@
             "description": "Parent entity ID (required)",
             "name": "entity_id",
             "type": "string"
-          },
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "todos"
-        ]
-      },
-      "post": {
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          }
-        },
-        "operationId": "create_todo",
-        "parameters": [
-          {
-            "name": "payload",
-            "required": true,
-            "in": "body",
-            "schema": {
-              "$ref": "#/definitions/TodoCreate"
-            }
           },
           {
             "name": "X-Fields",
@@ -1273,20 +1312,6 @@
           "todos"
         ]
       },
-      "delete": {
-        "responses": {
-          "404": {
-            "description": "Not found"
-          },
-          "204": {
-            "description": "Deleted"
-          }
-        },
-        "operationId": "delete_todo",
-        "tags": [
-          "todos"
-        ]
-      },
       "put": {
         "responses": {
           "404": {
@@ -1317,6 +1342,20 @@
             "description": "An optional fields mask"
           }
         ],
+        "tags": [
+          "todos"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_todo",
         "tags": [
           "todos"
         ]
@@ -1382,6 +1421,10 @@
     {
       "name": "integrations/todoist",
       "description": "Todoist integration"
+    },
+    {
+      "name": "integrations/todoist-courses",
+      "description": "Course-to-Todoist project mapping"
     }
   ],
   "definitions": {
@@ -1973,6 +2016,37 @@
         "dry_run": {
           "type": "boolean",
           "default": true
+        }
+      },
+      "type": "object"
+    },
+    "TodoistMapProjectsRequest": {
+      "required": [
+        "entities",
+        "organization"
+      ],
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": true
+        },
+        "entities": {
+          "type": "array",
+          "description": "List of {entity_type, entity_id, name} dicts to map to Todoist projects",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "type": "object"

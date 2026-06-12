@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from flask import request
+from flask_restx import Namespace, Resource
 from studio_core.app_factory import create_studio_app, read_config
 from studio_core.audit import make_audit_model, make_recorder
 from studio_core.audit import make_namespace as make_audit_ns
+from studio_core.orgs import request_organization
 from studio_core.settings import make_namespace as make_settings_ns
 from studio_core.settings import make_setting_model
 from studio_core.todoist.engine import TodoistEngine, TodoProxy
@@ -26,7 +29,13 @@ from .routes_courses import make_namespace as make_courses_ns
 from .routes_lessons import make_chapter_lessons_namespace, make_lessons_namespace
 
 
-def _make_todo_source(TodoItem):
+def _make_todo_source(TodoItem, Mapping, engine_ref: list):
+    """Build a CourseTodoSource that includes Todoist project_id when available.
+
+    engine_ref is a single-element list filled after engine construction to
+    avoid a circular dependency (todo_source needs engine, engine needs todo_source).
+    """
+
     class CourseTodoSource:
         def list_todos(self, organization: str) -> list[TodoProxy]:
             org = Organization.query.filter_by(key=organization).first()
@@ -37,12 +46,27 @@ def _make_todo_source(TodoItem):
                 .filter(Course.organization_id == org.id)
                 .all()
             )
-            return [
-                TodoProxy(
-                    id=t.id, title=t.title, is_completed=t.is_completed, updated_at=t.updated_at
-                )
-                for t in rows
-            ]
+            proxies = []
+            engine = engine_ref[0] if engine_ref else None
+            for t in rows:
+                project_id: str | None = None
+                if engine:
+                    # Try both test and prod environments; prefer test.
+                    for env in ("test", "prod"):
+                        pid = engine.get_project_id(
+                            organization, env, "course", t.course_id
+                        )
+                        if pid:
+                            project_id = pid
+                            break
+                proxies.append(TodoProxy(
+                    id=t.id,
+                    title=t.title,
+                    is_completed=t.is_completed,
+                    updated_at=t.updated_at,
+                    project_id=project_id,
+                ))
+            return proxies
 
         def get_todo(self, todo_id: int) -> TodoProxy | None:
             t = db.session.get(TodoItem, todo_id)
@@ -59,6 +83,49 @@ def _make_todo_source(TodoItem):
                 t.is_completed = is_completed
 
     return CourseTodoSource()
+
+
+def _make_map_courses_ns(engine, *, path: str = "/integrations/todoist") -> Namespace:
+    """Convenience endpoint: map all courses in an org to Todoist projects."""
+    ns = Namespace(
+        path.strip("/") + "-courses",
+        description="Course-to-Todoist project mapping",
+        path=path,
+    )
+
+    @ns.route("/map-courses")
+    class _MapCourses(Resource):
+        def post(self):
+            """Create a Todoist project for each unmapped course in the organization."""
+            data = request.get_json() or {}
+            org_key = (data.get("organization") or request_organization() or "").strip()
+            if not org_key:
+                ns.abort(400, "organization is required")
+            dry_run = bool(data.get("dry_run", True))
+            environment = (data.get("environment") or "test").strip()
+
+            org = Organization.query.filter_by(key=org_key).first()
+            if not org:
+                ns.abort(404, f"Organization '{org_key}' not found")
+
+            courses = Course.query.filter_by(organization_id=org.id).all()
+            entities = [
+                {"entity_type": "course", "entity_id": c.id, "name": c.title}
+                for c in courses
+            ]
+            try:
+                return engine.map_projects(
+                    organization=org_key,
+                    environment=environment,
+                    entities=entities,
+                    dry_run=dry_run,
+                ), 200
+            except ValueError as exc:
+                ns.abort(400, str(exc))
+            except Exception as exc:
+                ns.abort(502, str(exc))
+
+    return ns
 
 
 def _lookup_course(course_id: int, org_key: str):
@@ -83,7 +150,10 @@ def create_app(config: dict | None = None):
     SyncState = make_sync_state_model(db, Connection)
 
     record = make_recorder(db, AuditEvent)
-    todo_source = _make_todo_source(TodoItem)
+
+    # engine_ref is filled after construction to break the circular dependency.
+    engine_ref: list = []
+    todo_source = _make_todo_source(TodoItem, Mapping, engine_ref)
 
     engine = TodoistEngine(
         db,
@@ -93,6 +163,7 @@ def create_app(config: dict | None = None):
         todo_source=todo_source,
         get_env_token=lambda env: config.get(f"TODOIST_{env.upper()}_API_TOKEN", ""),
     )
+    engine_ref.append(engine)
 
     app = create_studio_app(
         db,
@@ -109,6 +180,7 @@ def create_app(config: dict | None = None):
             make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_course),
             make_settings_ns(db, Setting, record),
             make_todoist_ns(engine),
+            _make_map_courses_ns(engine),
         ],
         title="Studio Courses API",
         api_version="1.0",
