@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from flask import request
 from flask_restx import Namespace, Resource
-from studio_core.app_factory import create_studio_app, read_config
+from studio_core.app_factory import create_studio_app, read_config, to_bool
 from studio_core.audit import make_audit_model, make_recorder
 from studio_core.audit import make_namespace as make_audit_ns
 from studio_core.orgs import request_organization
@@ -139,17 +139,11 @@ def _lookup_course(course_id: int, org_key: str):
     return course
 
 
-def _is_truthy(value) -> bool:
-    if isinstance(value, bool):
-        return value
-    return str(value).lower() in ("1", "true", "yes", "on")
-
-
 def create_app(config: dict | None = None):
     if config is None:
         config = read_config()
 
-    nested_mapping_enabled = _is_truthy(config.get("TODOIST_NESTED_MAPPING", False))
+    nested_mapping_enabled = to_bool(config.get("TODOIST_NESTED_MAPPING", False))
 
     AuditEvent = make_audit_model(db)
     Setting = make_setting_model(db)
