@@ -1,25 +1,1658 @@
 {
+  "swagger": "2.0",
   "basePath": "/",
+  "paths": {
+    "/audit/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AuditEvent"
+              }
+            }
+          }
+        },
+        "operationId": "list_audit_events",
+        "parameters": [
+          {
+            "in": "query",
+            "description": "Max events to return (default 100, max 500)",
+            "name": "limit",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "description": "Filter by entity ID",
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "description": "Filter by entity type",
+            "name": "entity_type",
+            "type": "string"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/audit/{event_id}": {
+      "parameters": [
+        {
+          "name": "event_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/AuditEvent"
+            }
+          }
+        },
+        "operationId": "get_audit_event",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/chapters/{chapter_id}": {
+      "parameters": [
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          }
+        },
+        "operationId": "get_chapter_detail",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapters"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_chapter_detail",
+        "tags": [
+          "chapters"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          }
+        },
+        "operationId": "put_chapter_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/ChapterUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapters"
+        ]
+      }
+    },
+    "/chapters/{chapter_id}/lessons": {
+      "parameters": [
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Lesson"
+              }
+            }
+          }
+        },
+        "operationId": "get_chapter_lesson_list",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapter-lessons"
+        ]
+      },
+      "post": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Lesson"
+            }
+          }
+        },
+        "operationId": "post_chapter_lesson_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/LessonCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapter-lessons"
+        ]
+      }
+    },
+    "/chapters/{chapter_id}/lessons/order": {
+      "parameters": [
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          }
+        },
+        "operationId": "put_chapter_lesson_order",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Reorder"
+            }
+          }
+        ],
+        "tags": [
+          "chapter-lessons"
+        ]
+      }
+    },
+    "/courses/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Course"
+              }
+            }
+          }
+        },
+        "operationId": "get_course_list",
+        "parameters": [
+          {
+            "description": "Filter by course status",
+            "name": "status",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Filter by category",
+            "name": "category",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Filter by target_platform",
+            "name": "platform",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Search title or abbreviation",
+            "name": "q",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "post_course_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/CourseCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/courses/{course_id}": {
+      "parameters": [
+        {
+          "name": "course_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "get_course_detail",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_course_detail",
+        "tags": [
+          "courses"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "put_course_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/CourseUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/courses/{course_id}/archive": {
+      "parameters": [
+        {
+          "name": "course_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "post_course_archive",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/courses/{course_id}/chapters": {
+      "parameters": [
+        {
+          "name": "course_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Chapter"
+              }
+            }
+          }
+        },
+        "operationId": "get_course_chapter_list",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "course-chapters"
+        ]
+      },
+      "post": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          }
+        },
+        "operationId": "post_course_chapter_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/ChapterCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "course-chapters"
+        ]
+      }
+    },
+    "/courses/{course_id}/chapters/order": {
+      "parameters": [
+        {
+          "name": "course_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          }
+        },
+        "operationId": "put_course_chapter_order",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Reorder"
+            }
+          }
+        ],
+        "tags": [
+          "course-chapters"
+        ]
+      }
+    },
+    "/courses/{course_id}/progress": {
+      "parameters": [
+        {
+          "name": "course_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          }
+        },
+        "operationId": "get_course_progress",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/integrations/todoist/connect": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___connect",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistConnectRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/disconnect": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___disconnect",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistConnectRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/reconcile": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___reconcile",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistSyncRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/TodoistStatus"
+            }
+          }
+        },
+        "operationId": "get___status",
+        "parameters": [
+          {
+            "description": "Organization key",
+            "required": true,
+            "name": "organization",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "test or prod",
+            "required": false,
+            "name": "environment",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/sync": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___sync",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistSyncRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/lessons/{lesson_id}": {
+      "parameters": [
+        {
+          "name": "lesson_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Lesson"
+            }
+          }
+        },
+        "operationId": "get_lesson_detail",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "lessons"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_lesson_detail",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Lesson"
+            }
+          }
+        },
+        "operationId": "put_lesson_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/LessonUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/lessons/{lesson_id}/assets": {
+      "parameters": [
+        {
+          "name": "lesson_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/LessonAsset"
+              }
+            }
+          }
+        },
+        "operationId": "get_lesson_asset_list",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "lesson-assets"
+        ]
+      }
+    },
+    "/lessons/{lesson_id}/assets/{asset_type}": {
+      "parameters": [
+        {
+          "name": "lesson_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "asset_type",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/LessonAsset"
+            }
+          }
+        },
+        "operationId": "put_lesson_asset_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/AssetUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "lesson-assets"
+        ]
+      }
+    },
+    "/lessons/{lesson_id}/move": {
+      "parameters": [
+        {
+          "name": "lesson_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "responses": {
+          "404": {
+            "description": "Lesson not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Lesson"
+            }
+          }
+        },
+        "summary": "Move a lesson to another chapter (appended at the end)",
+        "operationId": "post_lesson_move",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/LessonMove"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/settings/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Setting"
+              }
+            }
+          }
+        },
+        "operationId": "list_settings",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/settings/{key}": {
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Setting"
+            }
+          }
+        },
+        "operationId": "get_setting",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Setting"
+            }
+          }
+        },
+        "operationId": "update_setting",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/SettingUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/todos/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Todo"
+              }
+            }
+          }
+        },
+        "operationId": "list_todos",
+        "parameters": [
+          {
+            "in": "query",
+            "description": "Parent entity ID (required)",
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "create_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      }
+    },
+    "/todos/{todo_id}": {
+      "parameters": [
+        {
+          "name": "todo_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "get_todo",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_todo",
+        "tags": [
+          "todos"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "update_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Studio Courses API",
+    "version": "1.0",
+    "description": "studio-courses API"
+  },
+  "produces": [
+    "application/json"
+  ],
   "consumes": [
     "application/json"
   ],
+  "tags": [
+    {
+      "name": "courses",
+      "description": "Course management"
+    },
+    {
+      "name": "course-chapters",
+      "description": "Course chapters"
+    },
+    {
+      "name": "chapters",
+      "description": "Chapter management"
+    },
+    {
+      "name": "chapter-lessons",
+      "description": "Chapter lessons"
+    },
+    {
+      "name": "lessons",
+      "description": "Lesson management"
+    },
+    {
+      "name": "lesson-assets",
+      "description": "Lesson asset progress"
+    },
+    {
+      "name": "audit",
+      "description": "Audit trail and change history"
+    },
+    {
+      "name": "todos",
+      "description": "To-do items"
+    },
+    {
+      "name": "settings",
+      "description": "Application settings"
+    },
+    {
+      "name": "integrations/todoist",
+      "description": "Todoist integration"
+    }
+  ],
   "definitions": {
-    "AssetUpdate": {
+    "CourseCreate": {
+      "required": [
+        "abbreviation",
+        "title"
+      ],
       "properties": {
-        "notes": {
+        "title": {
+          "type": "string"
+        },
+        "abbreviation": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "extra": {
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Course": {
+      "required": [
+        "abbreviation",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "organization_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "abbreviation": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "readOnly": true
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "extra": {
+          "type": "object"
+        },
+        "chapters": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/Chapter"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "Chapter": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "course_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "readOnly": true
+        },
+        "position": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string",
+          "readOnly": true
+        },
+        "lessons": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/Lesson"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "Lesson": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "chapter_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "readOnly": true
+        },
+        "lesson_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "path": {
+          "type": "string",
+          "readOnly": true
+        },
+        "assets": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/LessonAsset"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "LessonAsset": {
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "lesson_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "asset_type": {
           "type": "string"
         },
         "state": {
           "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
         }
       },
+      "type": "object"
+    },
+    "CourseUpdate": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "abbreviation": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "extra": {
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ChapterCreate": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Reorder": {
+      "required": [
+        "ids"
+      ],
+      "properties": {
+        "ids": {
+          "type": "array",
+          "description": "Ordered item IDs",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "ChapterUpdate": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LessonCreate": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "lesson_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "position": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LessonUpdate": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "lesson_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LessonMove": {
+      "required": [
+        "chapter_id"
+      ],
+      "properties": {
+        "chapter_id": {
+          "type": "integer",
+          "description": "Target chapter ID"
+        }
+      },
+      "type": "object"
+    },
+    "AssetUpdate": {
       "required": [
         "state"
       ],
+      "properties": {
+        "state": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "AuditEvent": {
       "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "organization": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
         "action": {
           "type": "string"
         },
@@ -30,1521 +1663,193 @@
           "type": "object"
         },
         "created_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "TodoCreate": {
+      "required": [
+        "entity_id",
+        "title"
+      ],
+      "properties": {
         "entity_id": {
-          "type": "string"
+          "type": "integer",
+          "description": "Parent entity ID"
         },
-        "entity_type": {
-          "type": "string"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "organization": {
+        "title": {
           "type": "string"
         }
       },
       "type": "object"
     },
-    "Chapter": {
+    "Todo": {
+      "required": [
+        "title"
+      ],
       "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
         "course_id": {
-          "readOnly": true,
-          "type": "integer"
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "is_completed": {
+          "type": "boolean",
+          "default": false
         },
         "created_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "lessons": {
-          "items": {
-            "$ref": "#/definitions/Lesson"
-          },
-          "readOnly": true,
-          "type": "array"
-        },
-        "path": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "position": {
-          "type": "integer"
-        },
-        "slug": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
+          "readOnly": true
         },
         "updated_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "ChapterCreate": {
-      "properties": {
-        "position": {
-          "type": "integer"
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "ChapterUpdate": {
-      "properties": {
-        "position": {
-          "type": "integer"
-        },
-        "title": {
-          "type": "string"
+          "readOnly": true
         }
       },
       "type": "object"
     },
-    "Course": {
+    "TodoUpdate": {
       "properties": {
-        "abbreviation": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string"
-        },
-        "chapters": {
-          "items": {
-            "$ref": "#/definitions/Chapter"
-          },
-          "readOnly": true,
-          "type": "array"
-        },
-        "created_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "organization_id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "slug": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "target_platform": {
-          "type": "string"
-        },
         "title": {
           "type": "string"
         },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
+        "is_completed": {
+          "type": "boolean"
         }
       },
-      "required": [
-        "abbreviation",
-        "title"
-      ],
-      "type": "object"
-    },
-    "CourseCreate": {
-      "properties": {
-        "abbreviation": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "abbreviation",
-        "title"
-      ],
-      "type": "object"
-    },
-    "CourseUpdate": {
-      "properties": {
-        "abbreviation": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "Lesson": {
-      "properties": {
-        "assets": {
-          "items": {
-            "$ref": "#/definitions/LessonAsset"
-          },
-          "readOnly": true,
-          "type": "array"
-        },
-        "chapter_id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "created_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "lesson_type": {
-          "type": "string"
-        },
-        "path": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "position": {
-          "type": "integer"
-        },
-        "short_name": {
-          "type": "string"
-        },
-        "slug": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "LessonAsset": {
-      "properties": {
-        "asset_type": {
-          "type": "string"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "lesson_id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "notes": {
-          "type": "string"
-        },
-        "state": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "Reorder": {
-      "properties": {
-        "ids": {
-          "description": "Ordered item IDs",
-          "items": {
-            "type": "integer"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "ids"
-      ],
       "type": "object"
     },
     "Setting": {
       "properties": {
+        "key": {
+          "type": "string",
+          "readOnly": true
+        },
+        "value": {
+          "type": "object",
+          "description": "JSON value"
+        },
         "description": {
           "type": "string"
         },
-        "key": {
-          "readOnly": true,
-          "type": "string"
-        },
         "updated_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "value": {
-          "description": "JSON value",
-          "type": "object"
+          "readOnly": true
         }
       },
       "type": "object"
     },
     "SettingUpdate": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "value": {
-          "description": "New JSON value",
-          "type": "object"
-        }
-      },
       "required": [
         "value"
       ],
-      "type": "object"
-    },
-    "Todo": {
       "properties": {
-        "course_id": {
-          "readOnly": true,
-          "type": "integer"
+        "value": {
+          "type": "object",
+          "description": "New JSON value"
         },
-        "created_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "is_completed": {
-          "default": false,
-          "type": "boolean"
-        },
-        "title": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
+        "description": {
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
       "type": "object"
     },
-    "TodoCreate": {
+    "TodoistStatus": {
       "properties": {
-        "entity_id": {
-          "description": "Parent entity ID",
-          "type": "integer"
-        },
-        "title": {
+        "provider": {
           "type": "string"
-        }
-      },
-      "required": [
-        "entity_id",
-        "title"
-      ],
-      "type": "object"
-    },
-    "TodoUpdate": {
-      "properties": {
-        "is_completed": {
+        },
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "connected": {
           "type": "boolean"
         },
-        "title": {
+        "has_token": {
+          "type": "boolean"
+        },
+        "reachable": {
+          "type": "boolean"
+        },
+        "project_count": {
+          "type": "integer"
+        },
+        "error": {
           "type": "string"
         }
       },
       "type": "object"
     },
     "TodoistConnectRequest": {
+      "required": [
+        "organization"
+      ],
       "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
         "account_label": {
           "type": "string"
         },
         "api_token": {
           "type": "string"
-        },
-        "environment": {
-          "enum": [
-            "test",
-            "prod"
-          ],
-          "example": "test",
-          "type": "string"
-        },
-        "organization": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "organization"
-      ],
-      "type": "object"
-    },
-    "TodoistStatus": {
-      "properties": {
-        "connected": {
-          "type": "boolean"
-        },
-        "environment": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        },
-        "has_token": {
-          "type": "boolean"
-        },
-        "organization": {
-          "type": "string"
-        },
-        "project_count": {
-          "type": "integer"
-        },
-        "provider": {
-          "type": "string"
-        },
-        "reachable": {
-          "type": "boolean"
         }
       },
       "type": "object"
     },
     "TodoistSyncRequest": {
-      "properties": {
-        "dry_run": {
-          "default": true,
-          "type": "boolean"
-        },
-        "environment": {
-          "enum": [
-            "test",
-            "prod"
-          ],
-          "example": "test",
-          "type": "string"
-        },
-        "organization": {
-          "type": "string"
-        }
-      },
       "required": [
         "organization"
       ],
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": true
+        }
+      },
       "type": "object"
     }
   },
-  "info": {
-    "description": "studio-courses API",
-    "title": "Studio Courses API",
-    "version": "1.0"
-  },
-  "paths": {
-    "/audit/": {
-      "get": {
-        "operationId": "list_audit_events",
-        "parameters": [
-          {
-            "description": "Max events to return (default 100, max 500)",
-            "in": "query",
-            "name": "limit",
-            "type": "string"
-          },
-          {
-            "description": "Filter by entity ID",
-            "in": "query",
-            "name": "entity_id",
-            "type": "string"
-          },
-          {
-            "description": "Filter by entity type",
-            "in": "query",
-            "name": "entity_type",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/AuditEvent"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "audit"
-        ]
-      }
-    },
-    "/audit/{event_id}": {
-      "get": {
-        "operationId": "get_audit_event",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/AuditEvent"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "audit"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "event_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/chapters/{chapter_id}": {
-      "delete": {
-        "operationId": "delete_chapter_detail",
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "description": "Chapter not found"
-          }
-        },
-        "tags": [
-          "chapters"
-        ]
-      },
-      "get": {
-        "operationId": "get_chapter_detail",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Chapter"
-            }
-          },
-          "404": {
-            "description": "Chapter not found"
-          }
-        },
-        "tags": [
-          "chapters"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "chapter_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "put_chapter_detail",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ChapterUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Chapter"
-            }
-          },
-          "404": {
-            "description": "Chapter not found"
-          }
-        },
-        "tags": [
-          "chapters"
-        ]
-      }
-    },
-    "/courses/": {
-      "get": {
-        "operationId": "get_course_list",
-        "parameters": [
-          {
-            "description": "Filter by course status",
-            "in": "query",
-            "name": "status",
-            "type": "string"
-          },
-          {
-            "description": "Filter by category",
-            "in": "query",
-            "name": "category",
-            "type": "string"
-          },
-          {
-            "description": "Filter by target_platform",
-            "in": "query",
-            "name": "platform",
-            "type": "string"
-          },
-          {
-            "description": "Search title or abbreviation",
-            "in": "query",
-            "name": "q",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Course"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      },
-      "post": {
-        "operationId": "post_course_list",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/CourseCreate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      }
-    },
-    "/courses/{course_id}": {
-      "delete": {
-        "operationId": "delete_course_detail",
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      },
-      "get": {
-        "operationId": "get_course_detail",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "course_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "put_course_detail",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/CourseUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      }
-    },
-    "/courses/{course_id}/archive": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "course_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "post": {
-        "operationId": "post_course_archive",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      }
-    },
-    "/courses/{course_id}/chapters": {
-      "get": {
-        "operationId": "get_course_chapter_list",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Chapter"
-              },
-              "type": "array"
-            }
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "course-chapters"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "course_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "post": {
-        "operationId": "post_course_chapter_list",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ChapterCreate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Chapter"
-            }
-          },
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "course-chapters"
-        ]
-      }
-    },
-    "/courses/{course_id}/chapters/order": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "course_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "put_course_chapter_order",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/Reorder"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "course-chapters"
-        ]
-      }
-    },
-    "/courses/{course_id}/progress": {
-      "get": {
-        "operationId": "get_course_progress",
-        "responses": {
-          "404": {
-            "description": "Course not found"
-          }
-        },
-        "tags": [
-          "courses"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "course_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/integrations/todoist/connect": {
-      "post": {
-        "operationId": "post___connect",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistConnectRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/disconnect": {
-      "post": {
-        "operationId": "post___disconnect",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistConnectRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/reconcile": {
-      "post": {
-        "operationId": "post___reconcile",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistSyncRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/status": {
-      "get": {
-        "operationId": "get___status",
-        "parameters": [
-          {
-            "description": "Organization key",
-            "in": "query",
-            "name": "organization",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "test or prod",
-            "in": "query",
-            "name": "environment",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/TodoistStatus"
-            }
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/sync": {
-      "post": {
-        "operationId": "post___sync",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistSyncRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/lessons/{lesson_id}/assets": {
-      "get": {
-        "operationId": "get_lesson_asset_list",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/LessonAsset"
-              },
-              "type": "array"
-            }
-          },
-          "404": {
-            "description": "Lesson not found"
-          }
-        },
-        "tags": [
-          "lesson-assets"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "lesson_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/lessons/{lesson_id}/assets/{asset_type}": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "lesson_id",
-          "required": true,
-          "type": "integer"
-        },
-        {
-          "in": "path",
-          "name": "asset_type",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "put": {
-        "operationId": "put_lesson_asset_detail",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/AssetUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/LessonAsset"
-            }
-          },
-          "404": {
-            "description": "Lesson not found"
-          }
-        },
-        "tags": [
-          "lesson-assets"
-        ]
-      }
-    },
-    "/settings/": {
-      "get": {
-        "operationId": "list_settings",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Setting"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/settings/{key}": {
-      "get": {
-        "operationId": "get_setting",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Setting"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "key",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "put": {
-        "operationId": "update_setting",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/SettingUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Setting"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/todos/": {
-      "get": {
-        "operationId": "list_todos",
-        "parameters": [
-          {
-            "description": "Parent entity ID (required)",
-            "in": "query",
-            "name": "entity_id",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Todo"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "post": {
-        "operationId": "create_todo",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoCreate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      }
-    },
-    "/todos/{todo_id}": {
-      "delete": {
-        "operationId": "delete_todo",
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "get": {
-        "operationId": "get_todo",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "todo_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "update_todo",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      }
-    }
-  },
-  "produces": [
-    "application/json"
-  ],
   "responses": {
-    "MaskError": {
-      "description": "When any error occurs on mask"
-    },
     "ParseError": {
       "description": "When a mask can't be parsed"
+    },
+    "MaskError": {
+      "description": "When any error occurs on mask"
     }
-  },
-  "swagger": "2.0",
-  "tags": [
-    {
-      "description": "Course management",
-      "name": "courses"
-    },
-    {
-      "description": "Course chapters",
-      "name": "course-chapters"
-    },
-    {
-      "description": "Chapter management",
-      "name": "chapters"
-    },
-    {
-      "description": "Lesson asset progress",
-      "name": "lesson-assets"
-    },
-    {
-      "description": "Audit trail and change history",
-      "name": "audit"
-    },
-    {
-      "description": "To-do items",
-      "name": "todos"
-    },
-    {
-      "description": "Application settings",
-      "name": "settings"
-    },
-    {
-      "description": "Todoist integration",
-      "name": "integrations/todoist"
-    }
-  ]
+  }
 }

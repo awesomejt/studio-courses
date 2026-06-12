@@ -133,6 +133,38 @@ def register_models(ns):
         },
     )
 
+    lesson_create_model = ns.model(
+        "LessonCreate",
+        {
+            "title": fields.String(required=True),
+            "short_name": fields.String,
+            "lesson_type": fields.String,
+            "status": fields.String,
+            "instructors": fields.Raw,
+            "duration_seconds": fields.Integer,
+            "position": fields.Integer,
+        },
+    )
+
+    lesson_update_model = ns.model(
+        "LessonUpdate",
+        {
+            "title": fields.String,
+            "short_name": fields.String,
+            "lesson_type": fields.String,
+            "status": fields.String,
+            "instructors": fields.Raw,
+            "duration_seconds": fields.Integer,
+        },
+    )
+
+    lesson_move_model = ns.model(
+        "LessonMove",
+        {
+            "chapter_id": fields.Integer(required=True, description="Target chapter ID"),
+        },
+    )
+
     asset_update_model = ns.model(
         "AssetUpdate",
         {
@@ -149,6 +181,9 @@ def register_models(ns):
         "chapter_create": chapter_create_model,
         "chapter_update": chapter_update_model,
         "lesson": lesson_model,
+        "lesson_create": lesson_create_model,
+        "lesson_update": lesson_update_model,
+        "lesson_move": lesson_move_model,
         "lesson_asset": lesson_asset_model,
         "asset_update": asset_update_model,
         "reorder": reorder_model,
