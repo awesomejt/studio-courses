@@ -26,6 +26,6 @@
 
 ## Phase 4 — Production
 - [x] App-owned k8s base (Deployment + Service, `/healthz` probes, deploy-owned secrets)
-- [ ] Register k8s base in studio-deploy test/prod overlays after release tag exists
+- [x] Register k8s base in studio-deploy test/prod overlays — vendored at studio-courses-v0.1.0 (see studio-deploy k8s/apps/)
 - [x] Migration support: `extra.migrated_from_id` on import; top-level shorthand or nested in extra{}; `GET /courses/by-source?migrated_from_id=` lookup; 8 tests
 - [ ] Google Sheets bridge via CSV (stretch)
