@@ -46,6 +46,11 @@ session start (per AGENTS.md).
   model creation, mounted course-level todos, `default_assets_for_lesson`, and pure
   progress roll-up helpers. 9 tests pass; ruff clean. Remaining Phase 0 gap: compose
   file/test profile, `.gitignore`, and CI metadata.
+- **2026-06-12 — Todoist route live check passed.** Using the test token from the parent
+  `.env` (legacy `TODO_API_DEV_TOKEN` fallback), verified mounted Todoist routes for
+  course-level todos: status, connect, dry-run sync, live sync, dry-run reconcile, and
+  remote task cleanup against Todoist API v1. Course → Todoist project mapping remains
+  a TODO; current verified behavior maps course todos to Todoist tasks.
 
 ## Gotchas / open questions
 

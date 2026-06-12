@@ -20,9 +20,9 @@
 - [ ] Integration-tests container
 
 ## Phase 3 — Todoist
-- [ ] Mount studio_core todoist routes + scheduler; course → project, todos → tasks
+- [~] Mount studio_core todoist routes + scheduler; course → project, todos → tasks — routes/todo sync verified live; project mapping still pending
 - [ ] Feature-flagged nested mapping: chapter → section, lesson → task + asset subtasks (off by default)
-- [ ] Reconcile loop verified against test account
+- [x] Manual connect/sync/reconcile verified against test account
 
 ## Phase 4 — Production
 - [ ] k8s base + overlays; register in studio-deploy
