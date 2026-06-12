@@ -26,5 +26,5 @@
 
 ## Phase 4 — Production
 - [ ] k8s base + overlays; register in studio-deploy
-- [ ] Migration support: `extra.migrated_from_id` on import (refactor MIGRATION-PLAN.md)
+- [x] Migration support: `extra.migrated_from_id` on import; top-level shorthand or nested in extra{}; `GET /courses/by-source?migrated_from_id=` lookup; 8 tests
 - [ ] Google Sheets bridge via CSV (stretch)

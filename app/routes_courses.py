@@ -312,6 +312,26 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
             course = _course_or_abort(ns, course_id, org.id)
             return _export_tree(course)
 
+    @ns.route("/by-source")
+    class CourseBySource(Resource):
+        @ns.doc(params={"migrated_from_id": "Source system course ID stored in extra"})
+        def get(self):
+            """Find a course by its migrated_from_id (stored in extra)."""
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            source_id = request.args.get("migrated_from_id", "").strip()
+            if not source_id:
+                ns.abort(400, "migrated_from_id query parameter is required")
+
+            # SQLite / Postgres both support JSON path; use a Python-side filter
+            # so we stay compatible with both.
+            courses = Course.query.filter_by(organization_id=org.id).all()
+            matches = [
+                c for c in courses
+                if str((c.extra or {}).get("migrated_from_id", "")) == source_id
+            ]
+            return [_snapshot(c) for c in matches]
+
     @ns.route("/import")
     class CourseImport(Resource):
         def post(self):
@@ -344,16 +364,31 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
                     organization_id=org.id, abbreviation=abbreviation
                 ).first()
 
+                # Merge top-level migrated_from_id into extra so it's
+                # stored regardless of whether the caller used extra{} or the
+                # shorthand field.
+                migrated_from_id = normalized.pop("migrated_from_id", None)
+
                 if existing:
                     for key in ("title", "description", "category", "target_platform",
                                 "status", "instructors", "relative_path", "extra"):
                         if key in normalized:
                             setattr(existing, key, normalized[key])
+                    if migrated_from_id is not None:
+                        extra = dict(existing.extra or {})
+                        extra["migrated_from_id"] = migrated_from_id
+                        existing.extra = extra
                     db.session.flush()
-                    results.append({"id": existing.id, "abbreviation": abbreviation,
-                                    "action": "updated"})
+                    result = {"id": existing.id, "abbreviation": abbreviation,
+                              "action": "updated"}
+                    if migrated_from_id is not None:
+                        result["migrated_from_id"] = migrated_from_id
+                    results.append(result)
                 else:
                     slug = _unique_slug(title, org.id)
+                    base_extra = dict(normalized.get("extra") or {})
+                    if migrated_from_id is not None:
+                        base_extra["migrated_from_id"] = migrated_from_id
                     course = Course(
                         organization_id=org.id,
                         title=title,
@@ -365,7 +400,7 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
                         status=normalized.get("status", "planning"),
                         instructors=normalized.get("instructors", []),
                         relative_path=normalized.get("relative_path"),
-                        extra=normalized.get("extra", {}),
+                        extra=base_extra,
                     )
                     db.session.add(course)
                     db.session.flush()
@@ -404,8 +439,11 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
                                     state=asset_row["state"],
                                 ))
 
-                    results.append({"id": course.id, "abbreviation": abbreviation,
-                                    "action": "created"})
+                    result = {"id": course.id, "abbreviation": abbreviation,
+                              "action": "created"}
+                    if migrated_from_id is not None:
+                        result["migrated_from_id"] = migrated_from_id
+                    results.append(result)
 
             db.session.commit()
             return results
