@@ -21,7 +21,7 @@
 
 ## Phase 3 — Todoist
 - [x] Mount studio_core todoist routes + scheduler; course → project, todos → tasks
-- [ ] Feature-flagged nested mapping: chapter → section, lesson → task + asset subtasks (off by default)
+- [x] Feature-flagged nested mapping: chapter → section, lesson → task + asset subtasks (off by default; enabled via TODOIST_NESTED_MAPPING=true; POST /integrations/todoist/map-structure; 6 tests)
 - [x] Manual connect/sync/reconcile verified against test account
 
 ## Phase 4 — Production

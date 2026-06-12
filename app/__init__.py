@@ -27,6 +27,7 @@ from .routes_bulk import make_bulk_chapters_namespace, make_bulk_courses_namespa
 from .routes_chapters import make_chapters_namespace, make_course_chapters_namespace
 from .routes_courses import make_namespace as make_courses_ns
 from .routes_lessons import make_chapter_lessons_namespace, make_lessons_namespace
+from .routes_todoist_nested import make_nested_todoist_ns
 
 
 def _make_todo_source(TodoItem, Mapping, engine_ref: list):
@@ -138,9 +139,17 @@ def _lookup_course(course_id: int, org_key: str):
     return course
 
 
+def _is_truthy(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value).lower() in ("1", "true", "yes", "on")
+
+
 def create_app(config: dict | None = None):
     if config is None:
         config = read_config()
+
+    nested_mapping_enabled = _is_truthy(config.get("TODOIST_NESTED_MAPPING", False))
 
     AuditEvent = make_audit_model(db)
     Setting = make_setting_model(db)
@@ -165,23 +174,27 @@ def create_app(config: dict | None = None):
     )
     engine_ref.append(engine)
 
+    extra_ns = [
+        make_courses_ns(record),
+        make_course_chapters_namespace(record),
+        make_chapters_namespace(record),
+        make_chapter_lessons_namespace(record),
+        make_lessons_namespace(record),
+        make_assets_ns(record),
+        make_bulk_courses_namespace(),
+        make_bulk_chapters_namespace(),
+        make_audit_ns(db, AuditEvent),
+        make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_course),
+        make_settings_ns(db, Setting, record),
+        make_todoist_ns(engine),
+        _make_map_courses_ns(engine),
+    ]
+    if nested_mapping_enabled:
+        extra_ns.append(make_nested_todoist_ns(engine))
+
     app = create_studio_app(
         db,
-        extra_namespaces=[
-            make_courses_ns(record),
-            make_course_chapters_namespace(record),
-            make_chapters_namespace(record),
-            make_chapter_lessons_namespace(record),
-            make_lessons_namespace(record),
-            make_assets_ns(record),
-            make_bulk_courses_namespace(),
-            make_bulk_chapters_namespace(),
-            make_audit_ns(db, AuditEvent),
-            make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_course),
-            make_settings_ns(db, Setting, record),
-            make_todoist_ns(engine),
-            _make_map_courses_ns(engine),
-        ],
+        extra_namespaces=extra_ns,
         title="Studio Courses API",
         api_version="1.0",
         config=config,
