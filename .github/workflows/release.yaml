@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "studio-courses-v*"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: awesomejt/studio-courses
+
+jobs:
+  build-push:
+    name: Build and push Docker image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout studio-courses
+        uses: actions/checkout@v4
+        with:
+          path: studio-courses
+
+      - name: Checkout studio-shared
+        uses: actions/checkout@v4
+        with:
+          repository: awesomejt/studio-shared
+          path: studio-shared
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#studio-courses-}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: studio-courses/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          labels: |
+            org.opencontainers.image.source=https://github.com/awesomejt/studio-courses
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
