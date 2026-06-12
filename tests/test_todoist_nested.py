@@ -13,20 +13,19 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import pytest
-from flask import Flask
-from flask_restx import Api
-
 from app.models import (
     Chapter,
     Course,
     Lesson,
     LessonAsset,
     Organization,
+)
+from app.models import (
     db as courses_db,
 )
 from app.routes_todoist_nested import make_nested_todoist_ns
-
+from flask import Flask
+from flask_restx import Api
 
 # ------------------------------------------------------------------
 # Minimal Flask app builder (bypasses create_app to avoid double-init)
@@ -92,7 +91,9 @@ def _seed(app):
 
         # 2 applicable assets + 1 not_applicable
         for at in ["outline", "script"]:
-            courses_db.session.add(LessonAsset(lesson_id=lesson.id, asset_type=at, state="not_started"))
+            courses_db.session.add(
+                LessonAsset(lesson_id=lesson.id, asset_type=at, state="not_started")
+            )
         courses_db.session.add(
             LessonAsset(lesson_id=lesson.id, asset_type="captions", state="not_applicable")
         )
@@ -176,7 +177,11 @@ def test_map_structure_dry_run_returns_section_and_task_reports():
             "project_id": project_id,
             "created": len(entities), "skipped": 0,
             "details": [
-                {"entity_type": e["entity_type"], "entity_id": e["entity_id"], "action": "would_create"}
+                {
+                    "entity_type": e["entity_type"],
+                    "entity_id": e["entity_id"],
+                    "action": "would_create",
+                }
                 for e in entities
             ],
         }
@@ -187,7 +192,11 @@ def test_map_structure_dry_run_returns_section_and_task_reports():
             "project_id": project_id,
             "created": len(entities), "skipped": 0,
             "details": [
-                {"entity_type": e["entity_type"], "entity_id": e["entity_id"], "action": "would_create"}
+                {
+                    "entity_type": e["entity_type"],
+                    "entity_id": e["entity_id"],
+                    "action": "would_create",
+                }
                 for e in entities
             ],
         }

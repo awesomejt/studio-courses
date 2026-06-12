@@ -29,3 +29,8 @@
 - [x] Register k8s base in studio-deploy test/prod overlays — vendored at studio-courses-v0.1.0 (see studio-deploy k8s/apps/)
 - [x] Migration support: `extra.migrated_from_id` on import; top-level shorthand or nested in extra{}; `GET /courses/by-source?migrated_from_id=` lookup; 8 tests
 - [ ] Google Sheets bridge via CSV (stretch)
+
+## Review follow-ups (2026-06-12, see ../REPORT.md)
+- [x] Lint: unused import + E741 in routes_todoist_nested.py; test formatting
+- [ ] Import: document or implement nested chapters/lessons reconciliation for existing courses
+- [ ] Run integration-tests profile (PG-backed) in CI

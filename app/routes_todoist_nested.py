@@ -14,7 +14,7 @@ from __future__ import annotations
 from flask import request
 from flask_restx import Namespace, Resource
 
-from .models import Chapter, Course, Lesson, LessonAsset, Organization, db
+from .models import Chapter, Course, Lesson, Organization, db
 
 
 def make_nested_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Namespace:
@@ -114,12 +114,12 @@ def make_nested_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Na
                 lesson_entities = [
                     {
                         "entity_type": "lesson",
-                        "entity_id": l.id,
-                        "name": l.title,
+                        "entity_id": lesson.id,
+                        "name": lesson.title,
                         "section_id": section_id,
                         "parent_id": None,
                     }
-                    for l in lessons
+                    for lesson in lessons
                 ]
                 lesson_report = engine.map_tasks(
                     org_key,

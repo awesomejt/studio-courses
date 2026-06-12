@@ -32,6 +32,12 @@ session start (per AGENTS.md).
   monorepo `example.yaml`: Sections/Lessons with Name/ShortName/Type) keeps working via
   CLI translation.
 
+- **2026-06-12 — Suite review (see ../REPORT.md).** Courses came out cleanest of the
+  three services (validation already done right). Only lint fixes applied here (unused
+  import, E741 `l` → `lesson` in routes_todoist_nested.py, test formatting). Open note:
+  course import ignores nested chapters/lessons when the course already exists —
+  migration tooling compensates via child endpoints.
+
 ## Operator context
 
 - Solo developer (Jason): Flask advanced, Go comfortable, React novice. Container-first
