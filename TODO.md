@@ -15,7 +15,7 @@
 
 ## Phase 2 — Trees, progress, bulk
 - [x] `GET /courses/{id}/progress` roll-up (+ edge-case unit tests)
-- [ ] Full-tree export / idempotent import (course.yaml-compatible shape; port shaping tests from monorepo `test_hierarchy.py` cases)
+- [x] Full-tree export / idempotent import (course.yaml-compatible shape; legacy Sections/Lessons with Name/Type keys normalized at import time)
 - [ ] Bulk endpoints: rename, move, reorder, copy (deep-copy chapter/course)
 - [ ] Integration-tests container
 

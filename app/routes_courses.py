@@ -9,7 +9,15 @@ from flask_restx import Namespace, Resource
 from studio_core.orgs import request_organization
 
 from .contracts import register_models
-from .models import Course, Organization, db
+from .models import (
+    Chapter,
+    Course,
+    Lesson,
+    LessonAsset,
+    Organization,
+    db,
+    default_assets_for_lesson,
+)
 from .progress import course_progress
 
 _COURSE_STATUSES = ("planning", "in_production", "publishing", "published", "archived")
@@ -291,4 +299,234 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
             course = _course_or_abort(ns, course_id, org.id)
             return course_progress(course)
 
+    # ------------------------------------------------------------------
+    # Export / Import — full-tree, course.yaml-compatible
+    # ------------------------------------------------------------------
+
+    @ns.route("/<int:course_id>/export")
+    @ns.response(404, "Course not found")
+    class CourseExport(Resource):
+        def get(self, course_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            course = _course_or_abort(ns, course_id, org.id)
+            return _export_tree(course)
+
+    @ns.route("/import")
+    class CourseImport(Resource):
+        def post(self):
+            """Idempotent import — upserts on org+abbreviation.
+
+            Accepts either:
+            - API shape: list of objects with ``abbreviation``, ``chapters``
+            - Legacy course.yaml shape: single object or list with ``Abbreviation``, ``Sections``
+            """
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+
+            data = request.get_json()
+            if isinstance(data, dict):
+                data = [data]
+            if not isinstance(data, list):
+                ns.abort(400, "Expected a JSON object or array")
+
+            results = []
+            for entry in data:
+                normalized = _normalize_import_entry(entry)
+                title = (normalized.get("title") or "").strip()
+                abbreviation = (normalized.get("abbreviation") or "").strip()
+                if not title:
+                    ns.abort(400, "Each entry requires 'title' (or 'Name')")
+                if not abbreviation:
+                    ns.abort(400, "Each entry requires 'abbreviation' (or 'Abbreviation')")
+
+                existing = Course.query.filter_by(
+                    organization_id=org.id, abbreviation=abbreviation
+                ).first()
+
+                if existing:
+                    for key in ("title", "description", "category", "target_platform",
+                                "status", "instructors", "relative_path", "extra"):
+                        if key in normalized:
+                            setattr(existing, key, normalized[key])
+                    db.session.flush()
+                    results.append({"id": existing.id, "abbreviation": abbreviation,
+                                    "action": "updated"})
+                else:
+                    slug = _unique_slug(title, org.id)
+                    course = Course(
+                        organization_id=org.id,
+                        title=title,
+                        abbreviation=abbreviation,
+                        slug=slug,
+                        description=normalized.get("description"),
+                        category=normalized.get("category"),
+                        target_platform=normalized.get("target_platform", "udemy"),
+                        status=normalized.get("status", "planning"),
+                        instructors=normalized.get("instructors", []),
+                        relative_path=normalized.get("relative_path"),
+                        extra=normalized.get("extra", {}),
+                    )
+                    db.session.add(course)
+                    db.session.flush()
+
+                    for pos, ch_data in enumerate(normalized.get("chapters", []), start=1):
+                        ch_title = ch_data.get("title", "")
+                        chapter = Chapter(
+                            course_id=course.id,
+                            title=ch_title,
+                            slug=_chapter_slug(ch_title, course.id),
+                            position=pos,
+                        )
+                        db.session.add(chapter)
+                        db.session.flush()
+
+                        for lpos, l_data in enumerate(ch_data.get("lessons", []), start=1):
+                            l_title = l_data.get("title", "")
+                            l_type = l_data.get("lesson_type", "presentation")
+                            lesson = Lesson(
+                                chapter_id=chapter.id,
+                                title=l_title,
+                                short_name=l_data.get("short_name"),
+                                slug=_lesson_slug(l_title, chapter.id),
+                                lesson_type=l_type,
+                                status=l_data.get("status", "planning"),
+                                instructors=l_data.get("instructors", []),
+                                duration_seconds=l_data.get("duration_seconds"),
+                                position=lpos,
+                            )
+                            db.session.add(lesson)
+                            db.session.flush()
+                            for asset_row in default_assets_for_lesson(l_type):
+                                db.session.add(LessonAsset(
+                                    lesson_id=lesson.id,
+                                    asset_type=asset_row["asset_type"],
+                                    state=asset_row["state"],
+                                ))
+
+                    results.append({"id": course.id, "abbreviation": abbreviation,
+                                    "action": "created"})
+
+            db.session.commit()
+            return results
+
     return ns
+
+
+# ---------------------------------------------------------------------------
+# Tree helpers (module-level so export and import share the slugify logic)
+# ---------------------------------------------------------------------------
+
+
+def _chapter_slug(title: str, course_id: int) -> str:
+    base = _slugify(title)
+    candidate = base
+    counter = 1
+    while True:
+        if not Chapter.query.filter_by(course_id=course_id, slug=candidate).first():
+            return candidate
+        candidate = f"{base}-{counter}"
+        counter += 1
+
+
+def _lesson_slug(title: str, chapter_id: int) -> str:
+    base = _slugify(title)
+    candidate = base
+    counter = 1
+    while True:
+        if not Lesson.query.filter_by(chapter_id=chapter_id, slug=candidate).first():
+            return candidate
+        candidate = f"{base}-{counter}"
+        counter += 1
+
+
+def _export_tree(course: Course) -> dict:
+    chapters = []
+    for ch in course.chapters:
+        lessons = []
+        for lesson in ch.lessons:
+            assets = [
+                {"asset_type": a.asset_type, "state": a.state, "notes": a.notes}
+                for a in sorted(lesson.assets, key=lambda x: x.asset_type)
+            ]
+            lessons.append({
+                "position": lesson.position,
+                "title": lesson.title,
+                "short_name": lesson.short_name,
+                "slug": lesson.slug,
+                "lesson_type": lesson.lesson_type,
+                "status": lesson.status,
+                "instructors": lesson.instructors,
+                "duration_seconds": lesson.duration_seconds,
+                "assets": assets,
+            })
+        chapters.append({
+            "position": ch.position,
+            "title": ch.title,
+            "slug": ch.slug,
+            "lessons": lessons,
+        })
+    return {
+        "title": course.title,
+        "abbreviation": course.abbreviation,
+        "slug": course.slug,
+        "description": course.description,
+        "category": course.category,
+        "target_platform": course.target_platform,
+        "status": course.status,
+        "instructors": course.instructors,
+        "relative_path": course.relative_path,
+        "extra": course.extra,
+        "chapters": chapters,
+    }
+
+
+# Legacy course.yaml key mappings
+_LESSON_TYPE_MAP = {
+    "presentation": "presentation",
+    "screen": "screen",
+    "document": "document",
+    "quiz": "quiz",
+    "text": "text",
+}
+
+
+def _normalize_import_entry(entry: dict) -> dict:
+    """Translate legacy course.yaml shape to API shape."""
+    if "Name" in entry or "Abbreviation" in entry:
+        # Legacy shape
+        instructors = []
+        for inst in entry.get("Instructors", []):
+            if isinstance(inst, dict):
+                instructors.append({"name": inst.get("Name", ""), "email": inst.get("Email", "")})
+
+        chapters = []
+        for section in entry.get("Sections", []):
+            lessons = []
+            for les in section.get("Lessons", []):
+                raw_type = (les.get("Type") or "Presentation").lower()
+                lessons.append({
+                    "title": les.get("Name", ""),
+                    "short_name": les.get("ShortName"),
+                    "lesson_type": _LESSON_TYPE_MAP.get(raw_type, "presentation"),
+                })
+            chapters.append({
+                "title": section.get("Name", ""),
+                "lessons": lessons,
+            })
+
+        platform = "udemy"
+        if isinstance(entry.get("Publish"), dict):
+            platform = entry["Publish"].get("Platform", "udemy").lower()
+
+        return {
+            "title": entry.get("Name", ""),
+            "abbreviation": entry.get("Abbreviation", ""),
+            "description": entry.get("Description"),
+            "target_platform": platform,
+            "instructors": instructors,
+            "chapters": chapters,
+        }
+
+    # Already API shape
+    return entry
