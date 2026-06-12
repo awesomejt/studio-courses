@@ -56,6 +56,14 @@ session start (per AGENTS.md).
   slug generation/collision handling, abbreviation uniqueness checks, audit events,
   `/courses/{id}/progress`, generated `openapi.json`, and drift coverage. Offline
   suite: 29 tests pass; ruff clean. Next Phase 1 target: chapters CRUD + atomic reorder.
+- **2026-06-12 — Chapter API implemented.** Added `/courses/{id}/chapters`
+  list/create, `/chapters/{id}` get/update/delete, and
+  `/courses/{id}/chapters/order` atomic reorder using the same two-phase SQLite-safe
+  position update pattern as playlists. Chapter delete compacts later positions, all
+  mutations audit, org scoping traverses chapter → course, and duplicate positions
+  return 409. `Chapter.path` and `Lesson.path` derive from course/chapter slugs for
+  read models. Regenerated `openapi.json`; offline suite: 45 tests pass; ruff clean.
+  Next Phase 1 target: lessons CRUD + move-to-chapter.
 
 ## Gotchas / open questions
 

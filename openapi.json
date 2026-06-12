@@ -83,6 +83,31 @@
       ],
       "type": "object"
     },
+    "ChapterCreate": {
+      "properties": {
+        "position": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "ChapterUpdate": {
+      "properties": {
+        "position": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "Course": {
       "properties": {
         "abbreviation": {
@@ -303,6 +328,21 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "Reorder": {
+      "properties": {
+        "ids": {
+          "description": "Ordered item IDs",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ids"
+      ],
       "type": "object"
     },
     "Setting": {
@@ -567,6 +607,90 @@
         }
       ]
     },
+    "/chapters/{chapter_id}": {
+      "delete": {
+        "operationId": "delete_chapter_detail",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Chapter not found"
+          }
+        },
+        "tags": [
+          "chapters"
+        ]
+      },
+      "get": {
+        "operationId": "get_chapter_detail",
+        "parameters": [
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          },
+          "404": {
+            "description": "Chapter not found"
+          }
+        },
+        "tags": [
+          "chapters"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "chapter_id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "put": {
+        "operationId": "put_chapter_detail",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ChapterUpdate"
+            }
+          },
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          },
+          "404": {
+            "description": "Chapter not found"
+          }
+        },
+        "tags": [
+          "chapters"
+        ]
+      }
+    },
     "/courses/": {
       "get": {
         "operationId": "get_course_list",
@@ -767,6 +891,110 @@
         },
         "tags": [
           "courses"
+        ]
+      }
+    },
+    "/courses/{course_id}/chapters": {
+      "get": {
+        "operationId": "get_course_chapter_list",
+        "parameters": [
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/Chapter"
+              },
+              "type": "array"
+            }
+          },
+          "404": {
+            "description": "Course not found"
+          }
+        },
+        "tags": [
+          "course-chapters"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "operationId": "post_course_chapter_list",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ChapterCreate"
+            }
+          },
+          {
+            "description": "An optional fields mask",
+            "format": "mask",
+            "in": "header",
+            "name": "X-Fields",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Chapter"
+            }
+          },
+          "404": {
+            "description": "Course not found"
+          }
+        },
+        "tags": [
+          "course-chapters"
+        ]
+      }
+    },
+    "/courses/{course_id}/chapters/order": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "put": {
+        "operationId": "put_course_chapter_order",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Reorder"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          }
+        },
+        "tags": [
+          "course-chapters"
         ]
       }
     },
@@ -1186,6 +1414,14 @@
     {
       "description": "Course management",
       "name": "courses"
+    },
+    {
+      "description": "Course chapters",
+      "name": "course-chapters"
+    },
+    {
+      "description": "Chapter management",
+      "name": "chapters"
     },
     {
       "description": "Audit trail and change history",

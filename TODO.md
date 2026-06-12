@@ -8,10 +8,10 @@
 
 ## Phase 1 — Core API
 - [x] Courses CRUD + archive, org scoping, slug/abbreviation uniqueness, audit, tests
-- [ ] Chapters CRUD + atomic reorder
+- [x] Chapters CRUD + atomic reorder
 - [ ] Lessons CRUD + atomic reorder + move-to-chapter
 - [ ] Lesson assets endpoints; default instructor/lesson-type from settings
-- [ ] Derived path resolution on reads
+- [~] Derived path resolution on reads — chapter/lesson model properties added; lesson routes still pending
 
 ## Phase 2 — Trees, progress, bulk
 - [x] `GET /courses/{id}/progress` roll-up (+ edge-case unit tests)

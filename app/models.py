@@ -115,6 +115,11 @@ class Chapter(db.Model):
         sa.UniqueConstraint("course_id", "slug", name="uq_chapters_slug"),
     )
 
+    @property
+    def path(self) -> str:
+        root = self.course.relative_path or self.course.slug
+        return f"{root}/{self.slug}"
+
 
 # ------------------------------------------------------------------
 # Lesson
@@ -167,6 +172,10 @@ class Lesson(db.Model):
         sa.UniqueConstraint("chapter_id", "position", name="uq_lessons_position"),
         sa.UniqueConstraint("chapter_id", "slug", name="uq_lessons_slug"),
     )
+
+    @property
+    def path(self) -> str:
+        return f"{self.chapter.path}/{self.slug}"
 
 
 # ------------------------------------------------------------------

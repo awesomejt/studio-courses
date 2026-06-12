@@ -19,6 +19,7 @@ from studio_core.todos import make_namespace as make_todos_ns
 from studio_core.todos import make_todo_model
 
 from .models import Course, Organization, db
+from .routes_chapters import make_chapters_namespace, make_course_chapters_namespace
 from .routes_courses import make_namespace as make_courses_ns
 
 
@@ -94,6 +95,8 @@ def create_app(config: dict | None = None):
         db,
         extra_namespaces=[
             make_courses_ns(record),
+            make_course_chapters_namespace(record),
+            make_chapters_namespace(record),
             make_audit_ns(db, AuditEvent),
             make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_course),
             make_settings_ns(db, Setting, record),

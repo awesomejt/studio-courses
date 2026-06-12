@@ -106,11 +106,41 @@ def register_models(ns):
         },
     )
 
+    chapter_create_model = ns.model(
+        "ChapterCreate",
+        {
+            "title": fields.String(required=True),
+            "position": fields.Integer,
+        },
+    )
+
+    chapter_update_model = ns.model(
+        "ChapterUpdate",
+        {
+            "title": fields.String,
+            "position": fields.Integer,
+        },
+    )
+
+    reorder_model = ns.model(
+        "Reorder",
+        {
+            "ids": fields.List(
+                fields.Integer,
+                required=True,
+                description="Ordered item IDs",
+            ),
+        },
+    )
+
     return {
         "course": course_model,
         "course_create": course_create_model,
         "course_update": course_update_model,
         "chapter": chapter_model,
+        "chapter_create": chapter_create_model,
+        "chapter_update": chapter_update_model,
         "lesson": lesson_model,
         "lesson_asset": lesson_asset_model,
+        "reorder": reorder_model,
     }
