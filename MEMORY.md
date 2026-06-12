@@ -79,6 +79,13 @@ session start (per AGENTS.md).
   Postgres-only enum duplication bug in migration `0001` by binding columns to
   pre-created enum types. Verification: 115 offline tests pass, Ruff clean, compose
   integration profile 2 tests pass. Remaining Phase 0 scaffold gap: CI metadata.
+- **2026-06-12 — App-owned Kubernetes base added.** `k8s/base` now defines the
+  `studio-courses` Deployment and ClusterIP Service for studio-deploy to compose by
+  release tag. The Deployment uses the image location
+  `ghcr.io/awesomejt/studio-courses:0.1.0`, relies on the Dockerfile command to run
+  Alembic before gunicorn, uses `/healthz` probes on port 5001, and reads
+  `COURSES_DATABASE_URL` and Todoist tokens from deploy-owned `studio-app-secrets`.
+  Deploy overlay registration remains pending until a release tag exists to pin.
 
 ## Gotchas / open questions
 
@@ -87,3 +94,6 @@ session start (per AGENTS.md).
 - `quiz`/`text` lesson types default production-heavy assets to `not_applicable` on
   creation; keep migration reports explicit when old free-text asset progress maps into
   this stricter enum vocabulary.
+- The k8s base is buildable on its own, but deploy overlays should not reference it from
+  a floating branch. Add the remote kustomize ref only after `studio-courses-v...` is
+  tagged and pushed.

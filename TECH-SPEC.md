@@ -21,8 +21,9 @@ studio-courses/
     contracts.py
     config.py
   migrations/  tests/  integration-tests/
-  docker-compose.yaml    # api :5001 + postgres :5433 + test profile
-  k8s/  pyproject.toml  openapi.json
+  compose.yaml           # api :5001 + postgres :5433 + test profile
+  k8s/base/              # app-owned Kubernetes base, composed by studio-deploy
+  pyproject.toml  openapi.json
 ```
 
 ## Database schema
@@ -143,6 +144,13 @@ current YAML files keep working through the CLI translation layer.
 pytest per route + `progress.py` unit tests (roll-up edge cases: empty chapters,
 all-not-applicable assets); compose `test` profile integration tests; ruff; openapi drift
 check; image build.
+
+## Kubernetes
+
+The app-owned base is environment-neutral. `studio-deploy` owns namespaces, ingress,
+Postgres, and secret generation, then references this base by immutable release tag. The
+base exposes a ClusterIP Service on port 5001, uses `/healthz` readiness and liveness
+probes, and reads `DATABASE_URL` from `studio-app-secrets/COURSES_DATABASE_URL`.
 
 ## Configuration (env)
 
