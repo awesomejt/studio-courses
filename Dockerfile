@@ -1,8 +1,7 @@
-# Build context: studio/ (parent of studio-videos/) — run from studio-videos/:
-#   docker compose up --build
-#
-# The layout mirrors the host repo structure so local path pins work identically
-# inside the container as on the host.
+# Build context: studio/ (parent of studio-courses/) — run from studio-courses/:
+#   docker compose up --build  (per-service)
+# or from studio/ (parent):
+#   docker compose up --build  (umbrella)
 
 FROM python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
@@ -13,16 +12,15 @@ WORKDIR /workspace
 COPY studio-shared/python/studio-core/ ./studio-shared/python/studio-core/
 
 # Dependency manifest
-COPY studio-videos/pyproject.toml studio-videos/uv.lock ./studio-videos/
+COPY studio-courses/pyproject.toml studio-courses/uv.lock ./studio-courses/
 
-WORKDIR /workspace/studio-videos
+WORKDIR /workspace/studio-courses
 RUN uv sync --frozen --no-dev
 
 # App source
-COPY studio-videos/app/ ./app/
-COPY studio-videos/migrations/ ./migrations/
-COPY studio-videos/alembic.ini ./
+COPY studio-courses/app/ ./app/
+COPY studio-courses/migrations/ ./migrations/
+COPY studio-courses/alembic.ini ./
 
-ENV FLASK_APP=app
-EXPOSE 5003
-CMD ["uv", "run", "flask", "run", "--host", "0.0.0.0", "--port", "5003"]
+EXPOSE 5001
+CMD ["uv", "run", "--no-sync", "gunicorn", "-b", "0.0.0.0:5001", "app:create_app()"]
