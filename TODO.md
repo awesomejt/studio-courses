@@ -16,7 +16,7 @@
 ## Phase 2 — Trees, progress, bulk
 - [x] `GET /courses/{id}/progress` roll-up (+ edge-case unit tests)
 - [x] Full-tree export / idempotent import (course.yaml-compatible shape; legacy Sections/Lessons with Name/Type keys normalized at import time)
-- [ ] Bulk endpoints: rename, move, reorder, copy (deep-copy chapter/course)
+- [x] Bulk endpoints: copy course, copy chapter, bulk lesson update, bulk lesson move (routes_bulk.py; 19 tests)
 - [ ] Integration-tests container
 
 ## Phase 3 — Todoist
