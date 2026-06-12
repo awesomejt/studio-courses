@@ -1,0 +1,23 @@
+"""Config loader for studio-courses."""
+
+from __future__ import annotations
+
+import os
+
+
+def read_config() -> dict:
+    db_url = os.environ.get("DATABASE_URL")
+    if not db_url:
+        raise RuntimeError("DATABASE_URL is required")
+
+    return {
+        "DATABASE_URL": db_url,
+        "SERVICE_NAME": os.environ.get("SERVICE_NAME", "studio-courses"),
+        "TODOIST_TEST_API_TOKEN": os.environ.get("TODOIST_TEST_API_TOKEN", ""),
+        "TODOIST_PROD_API_TOKEN": os.environ.get("TODOIST_PROD_API_TOKEN", ""),
+        "TODOIST_RECONCILE_ENABLED": os.environ.get("TODOIST_RECONCILE_ENABLED", "false"),
+        "TODOIST_RECONCILE_DRY_RUN": os.environ.get("TODOIST_RECONCILE_DRY_RUN", "true"),
+        "TODOIST_RECONCILE_INTERVAL_SECONDS": int(
+            os.environ.get("TODOIST_RECONCILE_INTERVAL_SECONDS", "60")
+        ),
+    }

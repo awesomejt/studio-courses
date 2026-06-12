@@ -38,6 +38,15 @@ session start (per AGENTS.md).
   validation. Homelab k3s. Todoist local-first sync. Existing real course data (e.g.
   "Git Going Fast") migrates per refactor MIGRATION-PLAN.md.
 
+## Implementation state
+
+- **2026-06-12 — Phase 0 scaffold partially verified.** App factory, studio-core
+  namespaces, and Alembic migrations 0001/0002 are present and lint-clean. Added the
+  first offline pytest suite: health/metrics, organization/course/chapter/lesson/asset
+  model creation, mounted course-level todos, `default_assets_for_lesson`, and pure
+  progress roll-up helpers. 9 tests pass; ruff clean. Remaining Phase 0 gap: compose
+  file/test profile, `.gitignore`, and CI metadata.
+
 ## Gotchas / open questions
 
 - Old lesson `asset_progress` JSONB had free-text values (`draft`, `pending`, ...) —

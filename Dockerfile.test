@@ -1,0 +1,13 @@
+FROM python:3.14-slim
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /workspace
+COPY studio-shared/python/studio-core/ ./studio-shared/python/studio-core/
+COPY studio-videos/pyproject.toml studio-videos/uv.lock ./studio-videos/
+
+WORKDIR /workspace/studio-videos
+RUN uv sync --frozen
+
+COPY studio-videos/integration-tests/ ./integration-tests/
+
+CMD ["uv", "run", "--no-sync", "pytest", "integration-tests/", "-v"]
