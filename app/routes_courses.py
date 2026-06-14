@@ -379,6 +379,44 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
                         extra["migrated_from_id"] = migrated_from_id
                         existing.extra = extra
                     db.session.flush()
+                    if "chapters" in normalized:
+                        # Full chapter-tree replacement: delete existing then re-insert.
+                        # ORM cascade handles lessons → assets.
+                        for ch in Chapter.query.filter_by(course_id=existing.id).all():
+                            db.session.delete(ch)
+                        db.session.flush()
+                        for pos, ch_data in enumerate(normalized.get("chapters") or [], start=1):
+                            ch_title = ch_data.get("title", "")
+                            chapter = Chapter(
+                                course_id=existing.id,
+                                title=ch_title,
+                                slug=_chapter_slug(ch_title, existing.id),
+                                position=pos,
+                            )
+                            db.session.add(chapter)
+                            db.session.flush()
+                            for lpos, l_data in enumerate(ch_data.get("lessons", []), start=1):
+                                l_title = l_data.get("title", "")
+                                l_type = l_data.get("lesson_type", "presentation")
+                                lesson = Lesson(
+                                    chapter_id=chapter.id,
+                                    title=l_title,
+                                    short_name=l_data.get("short_name"),
+                                    slug=_lesson_slug(l_title, chapter.id),
+                                    lesson_type=l_type,
+                                    status=l_data.get("status", "planning"),
+                                    instructors=l_data.get("instructors", []),
+                                    duration_seconds=l_data.get("duration_seconds"),
+                                    position=lpos,
+                                )
+                                db.session.add(lesson)
+                                db.session.flush()
+                                for asset_row in default_assets_for_lesson(l_type):
+                                    db.session.add(LessonAsset(
+                                        lesson_id=lesson.id,
+                                        asset_type=asset_row["asset_type"],
+                                        state=asset_row["state"],
+                                    ))
                     result = {"id": existing.id, "abbreviation": abbreviation,
                               "action": "updated"}
                     if migrated_from_id is not None:

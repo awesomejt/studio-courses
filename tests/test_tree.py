@@ -237,3 +237,91 @@ def test_export_import_roundtrip(client, default_org):
     copy_export = client.get(f"/courses/{copy_id}/export", headers=HEADERS).get_json()
     assert len(copy_export["chapters"]) == 1
     assert copy_export["chapters"][0]["lessons"][0]["title"] == "Lesson 1"
+
+
+# ---------------------------------------------------------------------------
+# R7: chapter/lesson reconciliation on import-update
+# ---------------------------------------------------------------------------
+
+
+def test_import_update_reconciles_chapters(client, default_org):
+    """Re-importing an existing course with 'chapters' replaces its tree."""
+    v1 = [{
+        "title": "Reconcile Course", "abbreviation": "RC",
+        "chapters": [
+            {"title": "Old Chapter", "lessons": [{"title": "Old Lesson"}]},
+        ],
+    }]
+    r1 = client.post("/courses/import", data=json.dumps(v1), headers=HEADERS).get_json()
+    assert r1[0]["action"] == "created"
+    course_id = r1[0]["id"]
+
+    v2 = [{
+        "title": "Reconcile Course", "abbreviation": "RC",
+        "chapters": [
+            {"title": "New Chapter A", "lessons": [
+                {"title": "Lesson 1"}, {"title": "Lesson 2"},
+            ]},
+            {"title": "New Chapter B", "lessons": [
+                {"title": "Lesson 3"},
+            ]},
+        ],
+    }]
+    r2 = client.post("/courses/import", data=json.dumps(v2), headers=HEADERS)
+    assert r2.status_code == 200
+    assert r2.get_json()[0]["action"] == "updated"
+
+    chapters = client.get(f"/courses/{course_id}/chapters", headers=HEADERS).get_json()
+    assert len(chapters) == 2
+    assert chapters[0]["title"] == "New Chapter A"
+    assert chapters[1]["title"] == "New Chapter B"
+
+    lessons_a = client.get(f"/chapters/{chapters[0]['id']}/lessons", headers=HEADERS).get_json()
+    assert len(lessons_a) == 2
+    assert lessons_a[0]["title"] == "Lesson 1"
+
+    lessons_b = client.get(f"/chapters/{chapters[1]['id']}/lessons", headers=HEADERS).get_json()
+    assert len(lessons_b) == 1
+
+
+def test_import_update_without_chapters_key_leaves_tree_intact(client, default_org):
+    """Re-importing without 'chapters' key must not clear the existing tree."""
+    v1 = [{
+        "title": "Keep Tree", "abbreviation": "KT",
+        "chapters": [{"title": "Keeper Chapter", "lessons": [{"title": "Keeper Lesson"}]}],
+    }]
+    r1 = client.post("/courses/import", data=json.dumps(v1), headers=HEADERS).get_json()
+    course_id = r1[0]["id"]
+
+    # Update only the status — no 'chapters' key
+    r2 = client.post(
+        "/courses/import",
+        data=json.dumps([{"title": "Keep Tree", "abbreviation": "KT", "status": "in_production"}]),
+        headers=HEADERS,
+    )
+    assert r2.status_code == 200
+
+    chapters = client.get(f"/courses/{course_id}/chapters", headers=HEADERS).get_json()
+    assert len(chapters) == 1
+    assert chapters[0]["title"] == "Keeper Chapter"
+
+
+def test_import_update_chapter_tree_creates_default_assets(client, default_org):
+    """Lessons inserted during an update reconciliation get default assets."""
+    v1 = [{"title": "Assets Course", "abbreviation": "AC"}]
+    r1 = client.post("/courses/import", data=json.dumps(v1), headers=HEADERS).get_json()
+    course_id = r1[0]["id"]
+
+    v2 = [{
+        "title": "Assets Course", "abbreviation": "AC",
+        "chapters": [{"title": "Ch", "lessons": [
+            {"title": "New Lesson", "lesson_type": "presentation"},
+        ]}],
+    }]
+    client.post("/courses/import", data=json.dumps(v2), headers=HEADERS)
+
+    chapters = client.get(f"/courses/{course_id}/chapters", headers=HEADERS).get_json()
+    lessons = client.get(f"/chapters/{chapters[0]['id']}/lessons", headers=HEADERS).get_json()
+    lesson_id = lessons[0]["id"]
+    assets = client.get(f"/lessons/{lesson_id}/assets", headers=HEADERS).get_json()
+    assert len(assets) > 0

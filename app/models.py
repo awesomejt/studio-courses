@@ -21,9 +21,9 @@ class Organization(db.Model):
     key = db.Column(db.String(100), nullable=False, unique=True)
     display_name = db.Column(db.String(255), nullable=False)
     settings = db.Column(db.JSON, nullable=False, default=dict)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
     updated_at = db.Column(
-        db.DateTime,
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
     )
@@ -59,9 +59,9 @@ class Course(db.Model):
     instructors = db.Column(db.JSON, nullable=False, default=list)
     relative_path = db.Column(db.Text)
     extra = db.Column(db.JSON, nullable=False, default=dict)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
     updated_at = db.Column(
-        db.DateTime,
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
     )
@@ -95,9 +95,9 @@ class Chapter(db.Model):
     title = db.Column(db.String(255), nullable=False)
     slug = db.Column(db.String(255), nullable=False)
     position = db.Column(db.Integer, nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
     updated_at = db.Column(
-        db.DateTime,
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
     )
@@ -154,9 +154,9 @@ class Lesson(db.Model):
     instructors = db.Column(db.JSON, nullable=False, default=list)
     duration_seconds = db.Column(db.Integer)
     position = db.Column(db.Integer, nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
     updated_at = db.Column(
-        db.DateTime,
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
     )
@@ -214,7 +214,7 @@ class LessonAsset(db.Model):
     state = db.Column(_asset_state, nullable=False, default="not_started")
     notes = db.Column(db.Text)
     updated_at = db.Column(
-        db.DateTime,
+        db.DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
         onupdate=lambda: datetime.now(UTC),
     )
