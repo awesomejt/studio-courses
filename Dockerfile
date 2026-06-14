@@ -23,4 +23,7 @@ COPY studio-courses/migrations/ ./migrations/
 COPY studio-courses/alembic.ini ./
 
 EXPOSE 5001
-CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && uv run --no-sync gunicorn -b 0.0.0.0:5001 'app:create_app()'"]
+# -w 1: the Todoist background reconcile scheduler starts one thread per
+# gunicorn worker; keep workers=1 so only one reconcile loop runs per pod.
+# Scale via replicas (with TODOIST_RECONCILE_ENABLED=true on exactly one).
+CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && uv run --no-sync gunicorn -w 1 -b 0.0.0.0:5001 'app:create_app()'"]
