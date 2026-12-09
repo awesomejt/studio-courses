@@ -35,3 +35,11 @@
 - [x] migration 0003: unique constraint on integration_mappings (2026-06-12)
 - [x] Import: document or implement nested chapters/lessons reconciliation for existing courses (2026-06-14)
 - [ ] Run integration-tests profile (PG-backed) in CI
+
+## Review follow-ups (2026-07-12, see ../REPORT.md)
+- [ ] Add lint+test CI workflow (.github/workflows/ci.yaml) — repo has release.yaml only; Phase 0 CI item still open
+- [ ] Lint: F401 (BytesIO) in tests/test_todoist_nested.py — `ruff check` currently fails; auto-fixable
+- [ ] Document loudly in /import Swagger description: re-importing with `chapters` present is full replacement — wipes lesson statuses/asset states and orphans Todoist chapter/lesson mappings (new IDs). Match-by-slug state-preserving reconciliation is a future enhancement.
+- [ ] Pagination on GET /courses/ (limit/offset + X-Total-Count)
+- [ ] Adopt shared unique_slug helper from studio-core once it exists (Q2; 4 copies in this repo)
+- [ ] Readiness endpoint idea (REPORT.md §3.3): GET /courses/{id}/readiness validating Udemy publish minimums (≥5 lectures, ≥30 min video, asset completeness)
