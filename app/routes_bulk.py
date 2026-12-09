@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import re
-
 from flask import request
 from flask_restx import Namespace, Resource
-from studio_core.orgs import request_organization
+from studio_core.orgs import request_organization, unique_slug
 
 from .models import (
     Chapter,
@@ -23,45 +21,16 @@ _LESSON_STATUSES = (
 _LESSON_TYPES = ("presentation", "screen", "document", "quiz", "text")
 
 
-def _slugify(text: str) -> str:
-    slug = text.lower().strip()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"[\s_]+", "-", slug)
-    slug = re.sub(r"-{2,}", "-", slug)
-    return slug.strip("-")
-
-
 def _unique_course_slug(title: str, org_id: int) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        if not Course.query.filter_by(organization_id=org_id, slug=candidate).first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(Course, title, scope_filters={"organization_id": org_id})
 
 
 def _unique_chapter_slug(title: str, course_id: int) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        if not Chapter.query.filter_by(course_id=course_id, slug=candidate).first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(Chapter, title, scope_filters={"course_id": course_id})
 
 
 def _unique_lesson_slug(title: str, chapter_id: int) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        if not Lesson.query.filter_by(chapter_id=chapter_id, slug=candidate).first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(Lesson, title, scope_filters={"chapter_id": chapter_id})
 
 
 def _get_org_or_abort(ns: Namespace, org_key: str):

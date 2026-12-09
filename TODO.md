@@ -41,5 +41,5 @@
 - [x] Lint: F401 (BytesIO) in tests/test_todoist_nested.py
 - [x] Document loudly in /import Swagger description: re-importing with `chapters` present is full replacement — wipes lesson statuses/asset states and orphans Todoist chapter/lesson mappings (new IDs). Match-by-slug state-preserving reconciliation is a future enhancement.
 - [ ] Pagination on GET /courses/ (limit/offset + X-Total-Count)
-- [ ] Adopt shared unique_slug helper from studio-core once it exists (Q2; 4 copies in this repo)
+- [x] Adopt shared unique_slug helper from studio-core (Q2; replaced all 4 local copies)
 - [ ] Readiness endpoint idea (REPORT.md §3.3): GET /courses/{id}/readiness validating Udemy publish minimums (≥5 lectures, ≥30 min video, asset completeness)

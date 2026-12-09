@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import re
-
 from flask import request
 from flask_restx import Namespace, Resource
-from studio_core.orgs import request_organization
+from studio_core.orgs import request_organization, slugify, unique_slug
 
 from .contracts import register_models
 from .models import (
@@ -24,25 +22,13 @@ _COURSE_STATUSES = ("planning", "in_production", "publishing", "published", "arc
 
 
 def _slugify(text: str) -> str:
-    slug = text.lower().strip()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"[\s_]+", "-", slug)
-    slug = re.sub(r"-{2,}", "-", slug)
-    return slug.strip("-")
+    return slugify(text)
 
 
 def _unique_slug(title: str, org_id: int, exclude_id: int | None = None) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        q = Course.query.filter_by(organization_id=org_id, slug=candidate)
-        if exclude_id:
-            q = q.filter(Course.id != exclude_id)
-        if not q.first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(
+        Course, title, scope_filters={"organization_id": org_id}, exclude_id=exclude_id
+    )
 
 
 def _get_org_or_abort(ns: Namespace, org_key: str):
@@ -501,25 +487,11 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
 
 
 def _chapter_slug(title: str, course_id: int) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        if not Chapter.query.filter_by(course_id=course_id, slug=candidate).first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(Chapter, title, scope_filters={"course_id": course_id})
 
 
 def _lesson_slug(title: str, chapter_id: int) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        if not Lesson.query.filter_by(chapter_id=chapter_id, slug=candidate).first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(Lesson, title, scope_filters={"chapter_id": chapter_id})
 
 
 def _export_tree(course: Course) -> dict:

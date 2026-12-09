@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import re
-
 from flask import request
 from flask_restx import Namespace, Resource
-from studio_core.orgs import request_organization
+from studio_core.orgs import request_organization, unique_slug
 
 from .contracts import register_models
 from .models import Chapter, Lesson, LessonAsset, Organization, db, default_assets_for_lesson
@@ -18,26 +16,10 @@ _LESSON_STATUSES = (
 _LESSON_TYPES = ("presentation", "screen", "document", "quiz", "text")
 
 
-def _slugify(text: str) -> str:
-    slug = text.lower().strip()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"[\s_]+", "-", slug)
-    slug = re.sub(r"-{2,}", "-", slug)
-    return slug.strip("-")
-
-
 def _unique_slug(title: str, chapter_id: int, exclude_id: int | None = None) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        q = Lesson.query.filter_by(chapter_id=chapter_id, slug=candidate)
-        if exclude_id:
-            q = q.filter(Lesson.id != exclude_id)
-        if not q.first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(
+        Lesson, title, scope_filters={"chapter_id": chapter_id}, exclude_id=exclude_id
+    )
 
 
 def _get_org_or_abort(ns: Namespace, org_key: str):
