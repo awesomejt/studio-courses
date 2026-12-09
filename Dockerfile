@@ -3,7 +3,7 @@
 # or from studio/ (parent):
 #   docker compose up --build  (umbrella)
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /workspace
