@@ -340,6 +340,12 @@ def make_namespace(record, *, path: str = "/courses") -> Namespace:
             Accepts either:
             - API shape: list of objects with ``abbreviation``, ``chapters``
             - Legacy course.yaml shape: single object or list with ``Abbreviation``, ``Sections``
+
+            WARNING: When updating an existing course with ``chapters`` present,
+            existing chapters, lessons, and lesson assets are fully replaced
+            (deleted and recreated with new IDs), resetting local production
+            state and orphaning any Todoist chapter/lesson mappings. Omit
+            ``chapters`` to preserve the existing course tree.
             """
             org_key = request_organization()
             org = _get_org_or_abort(ns, org_key)

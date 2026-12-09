@@ -199,35 +199,6 @@
           "type": "integer"
         }
       ],
-      "get": {
-        "responses": {
-          "404": {
-            "description": "Chapter not found"
-          },
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/Lesson"
-              }
-            }
-          }
-        },
-        "operationId": "get_chapter_lesson_list",
-        "parameters": [
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "chapter-lessons"
-        ]
-      },
       "post": {
         "responses": {
           "404": {
@@ -250,6 +221,35 @@
               "$ref": "#/definitions/LessonCreate"
             }
           },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "chapter-lessons"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Chapter not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Lesson"
+              }
+            }
+          }
+        },
+        "operationId": "get_chapter_lesson_list",
+        "parameters": [
           {
             "name": "X-Fields",
             "in": "header",
@@ -295,6 +295,37 @@
       }
     },
     "/courses/": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Course"
+            }
+          }
+        },
+        "operationId": "post_course_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/CourseCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
       "get": {
         "responses": {
           "200": {
@@ -344,37 +375,6 @@
         "tags": [
           "courses"
         ]
-      },
-      "post": {
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Course"
-            }
-          }
-        },
-        "operationId": "post_course_list",
-        "parameters": [
-          {
-            "name": "payload",
-            "required": true,
-            "in": "body",
-            "schema": {
-              "$ref": "#/definitions/CourseCreate"
-            }
-          },
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "courses"
-        ]
       }
     },
     "/courses/by-source": {
@@ -407,7 +407,7 @@
           }
         },
         "summary": "Idempotent import \u2014 upserts on org+abbreviation",
-        "description": "Accepts either:\n- API shape: list of objects with ``abbreviation``, ``chapters``\n- Legacy course.yaml shape: single object or list with ``Abbreviation``, ``Sections``",
+        "description": "Accepts either:\n- API shape: list of objects with ``abbreviation``, ``chapters``\n- Legacy course.yaml shape: single object or list with ``Abbreviation``, ``Sections``\n\nWARNING: When updating an existing course with ``chapters`` present,\nexisting chapters, lessons, and lesson assets are fully replaced\n(deleted and recreated with new IDs), resetting local production\nstate and orphaning any Todoist chapter/lesson mappings. Omit\n``chapters`` to preserve the existing course tree.",
         "operationId": "post_course_import",
         "tags": [
           "courses"
@@ -543,35 +543,6 @@
           "type": "integer"
         }
       ],
-      "get": {
-        "responses": {
-          "404": {
-            "description": "Course not found"
-          },
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/Chapter"
-              }
-            }
-          }
-        },
-        "operationId": "get_course_chapter_list",
-        "parameters": [
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "course-chapters"
-        ]
-      },
       "post": {
         "responses": {
           "404": {
@@ -594,6 +565,35 @@
               "$ref": "#/definitions/ChapterCreate"
             }
           },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "course-chapters"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Course not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Chapter"
+              }
+            }
+          }
+        },
+        "operationId": "get_course_chapter_list",
+        "parameters": [
           {
             "name": "X-Fields",
             "in": "header",
@@ -1235,6 +1235,37 @@
       }
     },
     "/todos/": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "create_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
       "get": {
         "responses": {
           "200": {
@@ -1254,37 +1285,6 @@
             "description": "Parent entity ID (required)",
             "name": "entity_id",
             "type": "string"
-          },
-          {
-            "name": "X-Fields",
-            "in": "header",
-            "type": "string",
-            "format": "mask",
-            "description": "An optional fields mask"
-          }
-        ],
-        "tags": [
-          "todos"
-        ]
-      },
-      "post": {
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          }
-        },
-        "operationId": "create_todo",
-        "parameters": [
-          {
-            "name": "payload",
-            "required": true,
-            "in": "body",
-            "schema": {
-              "$ref": "#/definitions/TodoCreate"
-            }
           },
           {
             "name": "X-Fields",

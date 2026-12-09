@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  lint-test:
+    name: Lint, test, and OpenAPI drift
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout studio-courses
+        uses: actions/checkout@v4
+        with:
+          path: studio-courses
+
+      - name: Checkout studio-shared
+        uses: actions/checkout@v4
+        with:
+          repository: awesomejt/studio-shared
+          path: studio-shared
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+
+      - name: Install uv
+        run: python -m pip install uv
+
+      - name: Install dependencies
+        working-directory: studio-courses
+        run: uv sync --frozen
+
+      - name: Ruff
+        working-directory: studio-courses
+        run: uv run ruff check .
+
+      - name: Pytest
+        working-directory: studio-courses
+        run: uv run pytest -q
+
+  postgres-integration:
+    name: Postgres 18 migrations & integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: studio
+          POSTGRES_PASSWORD: studio
+          POSTGRES_DB: studio_courses_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U studio -d studio_courses_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout studio-courses
+        uses: actions/checkout@v4
+        with:
+          path: studio-courses
+
+      - name: Checkout studio-shared
+        uses: actions/checkout@v4
+        with:
+          repository: awesomejt/studio-shared
+          path: studio-shared
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+
+      - name: Install uv
+        run: python -m pip install uv
+
+      - name: Install dependencies
+        working-directory: studio-courses
+        run: uv sync --frozen
+
+      - name: Run Alembic migrations & integration tests
+        working-directory: studio-courses
+        env:
+          DATABASE_URL: postgresql://studio:studio@localhost:5432/studio_courses_test
+          SERVICE_NAME: studio-courses-test
+          TODOIST_RECONCILE_ENABLED: "false"
+          API_URL: http://127.0.0.1:5001
+        run: |
+          uv run alembic upgrade head
+          uv run gunicorn -w 1 -b 127.0.0.1:5001 'app:create_app()' &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          uv run --with httpx pytest integration-tests -q

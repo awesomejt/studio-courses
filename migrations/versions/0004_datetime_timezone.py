@@ -38,7 +38,6 @@ _COLS = [
     ("chapters", "updated_at"),
     ("lessons", "created_at"),
     ("lessons", "updated_at"),
-    ("lesson_assets", "created_at"),
     ("lesson_assets", "updated_at"),
 ]
 
